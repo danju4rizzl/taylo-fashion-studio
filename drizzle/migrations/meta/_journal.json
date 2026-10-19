@@ -15,6 +15,13 @@
       "when": 1792448608704,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792451675397,
+      "tag": "0002_ai_credit_spend_refund",
+      "breakpoints": true
     }
   ]
 }

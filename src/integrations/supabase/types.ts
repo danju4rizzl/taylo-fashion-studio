@@ -337,6 +337,8 @@ export type Database = {
       order_store: { Args: { _order: string }; Returns: string }
       owns_store: { Args: { _store: string }; Returns: boolean }
       product_store: { Args: { _product: string }; Returns: string }
+      refund_ai_credit: { Args: never; Returns: undefined }
+      spend_ai_credit: { Args: never; Returns: number }
       store_is_published: { Args: { _store: string }; Returns: boolean }
     }
     Enums: {
