@@ -22,7 +22,7 @@ function ProductPage() {
   const imgs = [...p.product_images].sort((a, b) => a.position - b.position).map((i) => i.url);
 
   const add = () => {
-    if (!size) return toast("Pick a size first");
+    if (!size) { toast("Pick a size first"); return; }
     cart.add({ productId: p.id, storeSlug: store.slug, name: p.name, price: Number(p.price), currency: p.currency, size, quantity: qty, image: imgs[0] });
   };
 

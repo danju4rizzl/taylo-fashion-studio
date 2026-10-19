@@ -8,7 +8,7 @@ export type CartItem = {
   currency: string;
   size: string;
   quantity: number;
-  image?: string;
+  image?: string | undefined;
 };
 
 type Cart = {

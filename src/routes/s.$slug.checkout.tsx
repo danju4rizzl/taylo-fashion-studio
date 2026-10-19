@@ -32,7 +32,7 @@ function Checkout() {
       if (e2) toast.error(e2.message);
     }
     setBusy(false);
-    if (error) return toast.error("We couldn't place your order. Please try again.");
+    if (error) { toast.error("We couldn't place your order. Please try again."); return; }
     cart.clear(store.slug);
     setDone(true);
   };
