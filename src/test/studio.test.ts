@@ -45,7 +45,7 @@ describe("completedEventSse", () => {
   it("emits a parseable SSE frame with the completed event type", () => {
     const frame = completedEventSse("QUJD");
     expect(frame.startsWith("event: image_generation.completed\n")).toBe(true);
-    const dataLine = frame.split("\n")[1];
+    const dataLine = frame.split("\n")[1] ?? "";
     expect(dataLine.startsWith("data: ")).toBe(true);
     const payload = JSON.parse(dataLine.slice(6));
     expect(payload.type).toBe("image_generation.completed");
