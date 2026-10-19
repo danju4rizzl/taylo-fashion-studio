@@ -10,7 +10,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/lib/theme";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>) => ({ mode: s.mode === "signup" ? ("signup" as const) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
     meta: [
       { title: "Log in or sign up — Taylo" },

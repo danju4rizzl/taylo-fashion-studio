@@ -12,7 +12,7 @@ import { firstImage, myStoreQuery, productsQuery } from "@/lib/data";
 import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/dashboard/designs")({
-  validateSearch: (s: Record<string, unknown>) => ({ add: s.add === true || s.add === "true" ? true : undefined }),
+  validateSearch: (s: Record<string, unknown>): { add?: boolean } => (s["add"] === true || s["add"] === "true" ? { add: true } : {}),
   loader: async ({ context }) => {
     const store = (await context.queryClient.ensureQueryData(myStoreQuery))!;
     await context.queryClient.ensureQueryData(productsQuery(store.id));
@@ -43,11 +43,11 @@ function Designs() {
 
   const startEdit = (p: (typeof products)[number]) => {
     setEditing(p.id);
-    setForm({ name: p.name, price: String(p.price), currency: p.currency, sizes: p.sizes, description: p.description ?? "", image: firstImage(p) });
+    setForm({ name: p.name, price: String(p.price), currency: p.currency, sizes: p.sizes, description: p.description ?? "", ...(firstImage(p) ? { image: firstImage(p)! } : {}) });
   };
 
-  const save = async () => {
-    if (!form.name.trim() || !Number(form.price)) return toast.error("Add a name and price first");
+  const save = async (): Promise<void> => {
+    if (!form.name.trim() || !Number(form.price)) { toast.error("Add a name and price first"); return; }
     setSaving(true);
     const row = { name: form.name, price: Number(form.price), currency: form.currency, sizes: form.sizes, description: form.description };
     let id = editing;
@@ -55,7 +55,7 @@ function Designs() {
       await supabase.from("products").update(row).eq("id", editing);
     } else {
       const { data, error } = await supabase.from("products").insert({ ...row, store_id: store!.id }).select().single();
-      if (error) { setSaving(false); return toast.error(error.message); }
+      if (error) { setSaving(false); toast.error(error.message); return; }
       id = data.id;
     }
     const existing = products.find((p) => p.id === id);

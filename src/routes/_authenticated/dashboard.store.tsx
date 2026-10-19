@@ -19,9 +19,9 @@ function StorePage() {
   const [name, setName] = useState(store!.name);
   const [tagline, setTagline] = useState(store!.tagline ?? "");
   const [layout, setLayout] = useState(store!.layout);
-  const save = async (patch: Record<string, unknown>) => {
+  const save = async (patch: { published?: boolean; name?: string; tagline?: string; layout?: string }) => {
     const { error } = await supabase.from("stores").update(patch).eq("id", store!.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["my-store"] });
     toast.success("Saved");
   };

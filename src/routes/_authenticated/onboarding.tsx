@@ -73,7 +73,7 @@ function Onboarding() {
       const owner = await uid();
       const { data: store, error } = await supabase
         .from("stores")
-        .insert({ owner_id: owner, name, slug, logo_url: logo, layout, currency: design.currency, published: true, visits: 0, ...bank })
+        .insert({ owner_id: owner, name, slug, logo_url: logo ?? null, layout, currency: design.currency, published: true, visits: 0, ...bank })
         .select()
         .single();
       if (error) throw error;
@@ -94,7 +94,7 @@ function Onboarding() {
       for (const s of samples) {
         const id = crypto.randomUUID();
         await supabase.from("orders").insert({ id, store_id: store.id, customer_name: s.customer_name, customer_email: s.customer_email, total: price * s.qty, created_at: new Date(Date.now() - s.days * 864e5).toISOString() });
-        await supabase.from("order_items").insert({ order_id: id, product_id: prod.id, name: design.name, size: s.size, quantity: s.qty, price });
+        await supabase.from("order_items").insert({ order_id: id, product_id: prod.id, name: design.name, size: s.size ?? null, quantity: s.qty, price });
       }
       await supabase.from("stores").update({ visits: 128 }).eq("id", store.id);
       await qc.invalidateQueries();

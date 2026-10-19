@@ -45,7 +45,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const i = items.findIndex((x) => x.productId === item.productId && x.size === item.size);
           if (i >= 0) {
             const next = [...items];
-            next[i] = { ...next[i], quantity: next[i].quantity + item.quantity };
+            next[i] = { ...next[i]!, quantity: next[i]!.quantity + item.quantity };
             save(next);
           } else save([...items, item]);
           setOpen(true);

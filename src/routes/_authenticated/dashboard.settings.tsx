@@ -21,7 +21,7 @@ function SettingsPage() {
   const [bank, setBank] = useState({ bank_name: store!.bank_name ?? "", account_number: store!.account_number ?? "", account_name: store!.account_name ?? "" });
   const save = async () => {
     const { error } = await supabase.from("stores").update(bank).eq("id", store!.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["my-store"] });
     toast.success("Payout details saved");
   };
