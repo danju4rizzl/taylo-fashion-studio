@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardOrdersRouteImport } from './routes/_auth
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardStoreRouteImport } from './routes/_authenticated/dashboard.store'
 import { Route as AuthenticatedDashboardStudioRouteImport } from './routes/_authenticated/dashboard.studio'
+import { Route as ApiStudioGenerateRouteImport } from './routes/api/studio/generate'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugCheckoutRouteImport } from './routes/s.$slug.checkout'
 import { Route as SSlugPProductIdRouteImport } from './routes/s.$slug.p.$productId'
@@ -90,6 +91,11 @@ const AuthenticatedDashboardStudioRoute =
     path: '/studio',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const ApiStudioGenerateRoute = ApiStudioGenerateRouteImport.update({
+  id: '/api/studio/generate',
+  path: '/api/studio/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSlugIndexRoute = SSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/store': typeof AuthenticatedDashboardStoreRoute
   '/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
+  '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/s/$slug/': typeof SSlugIndexRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/store': typeof AuthenticatedDashboardStoreRoute
   '/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
+  '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/s/$slug': typeof SSlugIndexRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/store': typeof AuthenticatedDashboardStoreRoute
   '/_authenticated/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
+  '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/s/$slug/': typeof SSlugIndexRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/store'
     | '/dashboard/studio'
+    | '/api/studio/generate'
     | '/s/$slug/checkout'
     | '/dashboard/'
     | '/s/$slug/'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/store'
     | '/dashboard/studio'
+    | '/api/studio/generate'
     | '/s/$slug/checkout'
     | '/dashboard'
     | '/s/$slug'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/store'
     | '/_authenticated/dashboard/studio'
+    | '/api/studio/generate'
     | '/s/$slug/checkout'
     | '/_authenticated/dashboard/'
     | '/s/$slug/'
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   SSlugRoute: typeof SSlugRouteWithChildren
+  ApiStudioGenerateRoute: typeof ApiStudioGenerateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardStudioRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/api/studio/generate': {
+      id: '/api/studio/generate'
+      path: '/api/studio/generate'
+      fullPath: '/api/studio/generate'
+      preLoaderRoute: typeof ApiStudioGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$slug/': {
       id: '/s/$slug/'
       path: '/'
@@ -377,6 +397,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   SSlugRoute: SSlugRouteWithChildren,
+  ApiStudioGenerateRoute: ApiStudioGenerateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
