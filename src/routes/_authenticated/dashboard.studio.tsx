@@ -104,7 +104,7 @@ function Studio() {
         designer_id: userData.user!.id,
         product_id: product.id,
         prompt: note.trim() || null,
-        source_url: firstImage(product),
+        source_url: firstImage(product) ?? null,
         result_url: url,
         status: "done",
       });
