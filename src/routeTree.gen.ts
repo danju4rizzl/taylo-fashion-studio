@@ -25,6 +25,7 @@ import { Route as ApiStudioGenerateRouteImport } from './routes/api/studio/gener
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugCheckoutRouteImport } from './routes/s.$slug.checkout'
 import { Route as SSlugPProductIdRouteImport } from './routes/s.$slug.p.$productId'
+import { Route as ApiPublicStudioImageIdRouteImport } from './routes/api/public/studio/image/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -111,6 +112,11 @@ const SSlugPProductIdRoute = SSlugPProductIdRouteImport.update({
   path: '/p/$productId',
   getParentRoute: () => SSlugRoute,
 } as any)
+const ApiPublicStudioImageIdRoute = ApiPublicStudioImageIdRouteImport.update({
+  id: '/api/public/studio/image/$id',
+  path: '/api/public/studio/image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/s/$slug/': typeof SSlugIndexRoute
   '/s/$slug/p/$productId': typeof SSlugPProductIdRoute
+  '/api/public/studio/image/$id': typeof ApiPublicStudioImageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/s/$slug': typeof SSlugIndexRoute
   '/s/$slug/p/$productId': typeof SSlugPProductIdRoute
+  '/api/public/studio/image/$id': typeof ApiPublicStudioImageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/s/$slug/': typeof SSlugIndexRoute
   '/s/$slug/p/$productId': typeof SSlugPProductIdRoute
+  '/api/public/studio/image/$id': typeof ApiPublicStudioImageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/s/$slug/'
     | '/s/$slug/p/$productId'
+    | '/api/public/studio/image/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/s/$slug'
     | '/s/$slug/p/$productId'
+    | '/api/public/studio/image/$id'
   id:
     | '__root__'
     | '/'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/s/$slug/'
     | '/s/$slug/p/$productId'
+    | '/api/public/studio/image/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   SSlugRoute: typeof SSlugRouteWithChildren
   ApiStudioGenerateRoute: typeof ApiStudioGenerateRoute
+  ApiPublicStudioImageIdRoute: typeof ApiPublicStudioImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugPProductIdRouteImport
       parentRoute: typeof SSlugRoute
     }
+    '/api/public/studio/image/$id': {
+      id: '/api/public/studio/image/$id'
+      path: '/api/public/studio/image/$id'
+      fullPath: '/api/public/studio/image/$id'
+      preLoaderRoute: typeof ApiPublicStudioImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -398,6 +418,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   SSlugRoute: SSlugRouteWithChildren,
   ApiStudioGenerateRoute: ApiStudioGenerateRoute,
+  ApiPublicStudioImageIdRoute: ApiPublicStudioImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
