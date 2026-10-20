@@ -17,33 +17,45 @@ export type Database = {
       ai_generations: {
         Row: {
           created_at: string
+          design_name: string | null
           designer_id: string
           id: string
           product_id: string | null
           prompt: string | null
           result_url: string | null
+          settings: Json
           source_url: string | null
           status: string
+          storage_path: string | null
+          visibility: string
         }
         Insert: {
           created_at?: string
+          design_name?: string | null
           designer_id: string
           id?: string
           product_id?: string | null
           prompt?: string | null
           result_url?: string | null
+          settings?: Json
           source_url?: string | null
           status?: string
+          storage_path?: string | null
+          visibility?: string
         }
         Update: {
           created_at?: string
+          design_name?: string | null
           designer_id?: string
           id?: string
           product_id?: string | null
           prompt?: string | null
           result_url?: string | null
+          settings?: Json
           source_url?: string | null
           status?: string
+          storage_path?: string | null
+          visibility?: string
         }
         Relationships: [
           {
