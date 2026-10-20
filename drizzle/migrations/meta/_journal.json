@@ -22,6 +22,20 @@
       "when": 1792451675397,
       "tag": "0002_ai_credit_spend_refund",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792523274176,
+      "tag": "0003_studio_gallery_privacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792523397703,
+      "tag": "0004_prevent_private_photo_store_exposure",
+      "breakpoints": true
     }
   ]
 }

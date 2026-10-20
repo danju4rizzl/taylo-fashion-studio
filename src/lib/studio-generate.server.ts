@@ -13,7 +13,7 @@ export function buildPhotoshootPrompt(styleNote?: string): string {
   const base =
     "Professional fashion photoshoot: the exact garment in the reference photo, worn by a fashion model. " +
     "Keep the fabric, print, colours, cut and embellishments identical to the reference — do not redesign the garment. " +
-    "Full-body shot, clean studio backdrop, soft editorial lighting, sharp focus on the garment.";
+     "Soft editorial lighting, sharp focus on the garment. Follow the styling direction for model, age, background, pose and framing; default to a full-body shot and clean studio backdrop when no direction is given.";
   const note = styleNote?.trim();
   return note ? `${base} Styling direction: ${note}.` : base;
 }

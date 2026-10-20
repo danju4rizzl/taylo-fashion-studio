@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Help } from "@/components/Help";
 import { myStoreQuery } from "@/lib/data";
 
-export const Route = createFileRoute("/_authenticated/dashboard/store")({ component: StorePage });
+export const Route = createFileRoute("/_authenticated/dashboard/store")({ head: () => ({ meta: [{ title: "Store settings \u2014 Taylo" }, { name: "description", content: "Update your brand and storefront layout on Taylo." }, { property: "og:title", content: "Store settings \u2014 Taylo" }, { property: "og:description", content: "Update your brand and storefront layout on Taylo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: StorePage });
 
 function StorePage() {
   const qc = useQueryClient();

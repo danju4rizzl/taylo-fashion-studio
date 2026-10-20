@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/designs")({
     const store = (await context.queryClient.ensureQueryData(myStoreQuery))!;
     await context.queryClient.ensureQueryData(productsQuery(store.id));
   },
-  component: Designs,
+  head: () => ({ meta: [{ title: "Your designs \u2014 Taylo" }, { name: "description", content: "Manage the designs and photos in your Taylo store." }, { property: "og:title", content: "Your designs \u2014 Taylo" }, { property: "og:description", content: "Manage the designs and photos in your Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Designs,
 });
 
 const FILTERS = ["All", "Showing", "Hidden"] as const;

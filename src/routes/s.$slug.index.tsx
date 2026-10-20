@@ -3,7 +3,7 @@ import { money } from "@/lib/format";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/")({ component: StoreHome });
+export const Route = createFileRoute("/s/$slug/")({ head: () => ({ meta: [{ title: "Fashion collection \u2014 Taylo" }, { name: "description", content: "Browse original fashion designs in this Taylo store." }, { property: "og:title", content: "Fashion collection \u2014 Taylo" }, { property: "og:description", content: "Browse original fashion designs in this Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: StoreHome });
 
 function img(p: { product_images: { url: string; position: number }[] }) {
   return [...p.product_images].sort((a, b) => a.position - b.position)[0]?.url;

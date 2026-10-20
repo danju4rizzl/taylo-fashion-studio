@@ -11,7 +11,7 @@ import { money } from "@/lib/format";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/checkout")({ component: Checkout });
+export const Route = createFileRoute("/s/$slug/checkout")({ head: () => ({ meta: [{ title: "Store checkout \u2014 Taylo" }, { name: "description", content: "Complete your fashion order with this Taylo store." }, { property: "og:title", content: "Store checkout \u2014 Taylo" }, { property: "og:description", content: "Complete your fashion order with this Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Checkout });
 
 function Checkout() {
   const { store } = parent.useLoaderData();

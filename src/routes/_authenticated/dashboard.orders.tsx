@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/orders")({
     const store = (await context.queryClient.ensureQueryData(myStoreQuery))!;
     await context.queryClient.ensureQueryData(ordersQuery(store.id));
   },
-  component: Orders,
+  head: () => ({ meta: [{ title: "Your orders \u2014 Taylo" }, { name: "description", content: "Follow customer orders and delivery progress on Taylo." }, { property: "og:title", content: "Your orders \u2014 Taylo" }, { property: "og:description", content: "Follow customer orders and delivery progress on Taylo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Orders,
 });
 
 const STATUSES = ["new", "making", "shipped", "delivered"];

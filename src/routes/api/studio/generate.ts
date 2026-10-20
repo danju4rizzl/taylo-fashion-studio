@@ -50,8 +50,11 @@ export const Route = createFileRoute("/api/studio/generate")({
         if (!productId || !sourceUrl) return jsonError(400, "Pick a design first.");
 
         // RLS only returns the row when the designer owns the store it belongs to.
-        const { data: product } = await sb.from("products").select("id").eq("id", productId).maybeSingle();
+        const { data: product } = await sb.from("products").select("id, store_id, product_images(url)").eq("id", productId).maybeSingle();
         if (!product) return jsonError(403, "That design isn't yours.");
+        const { data: store } = await sb.from("stores").select("owner_id").eq("id", product.store_id).maybeSingle();
+        if (store?.owner_id !== claims.claims.sub) return jsonError(403, "That design isn't yours.");
+        if (!product.product_images.some(photo => photo.url === sourceUrl)) return jsonError(400, "Choose a photo from this design.");
 
         const { data: remaining } = await sb.rpc("spend_ai_credit");
         if (typeof remaining !== "number" || remaining < 0) {
