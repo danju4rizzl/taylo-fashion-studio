@@ -32,8 +32,8 @@ export const saveStudioPhoto = createServerFn({ method: "POST" }).middleware([re
     if (!match?.[2] || match[2].length > 14000000) throw new Error("Invalid photo.");
     const bytes = Uint8Array.from(atob(match[2]), c => c.charCodeAt(0));
     const path = `${context.userId}/studio/${data.id}.${match[1]}`;
-    const { error: uploadError } = await sb.storage.from("designs").upload(path, bytes, { contentType: `image/${match[1]}`, upsert: true });
-    if (uploadError) throw uploadError;
+    const { error: uploadError } = await sb.storage.from("designs").upload(path, bytes, { contentType: `image/${match[1]}`, upsert: false });
+    if (uploadError && uploadError.message !== "The resource already exists") throw uploadError;
     const { error } = await sb.from("ai_generations").insert({ id: data.id, designer_id: context.userId, product_id: product.id, design_name: product.name, prompt, settings: { ...data.settings, custom: data.custom.slice(0, 1000) }, storage_path: path, visibility, status: "done" });
     if (error) throw error;
     return { id: data.id };
