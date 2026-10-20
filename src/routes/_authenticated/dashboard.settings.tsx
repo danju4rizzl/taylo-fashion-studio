@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/lib/theme";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(subscriptionQuery),
-  component: SettingsPage,
+  head: () => ({ meta: [{ title: "Account settings \u2014 Taylo" }, { name: "description", content: "Manage your Taylo plan, payout details and appearance." }, { property: "og:title", content: "Account settings \u2014 Taylo" }, { property: "og:description", content: "Manage your Taylo plan, payout details and appearance." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: SettingsPage,
 });
 
 function SettingsPage() {

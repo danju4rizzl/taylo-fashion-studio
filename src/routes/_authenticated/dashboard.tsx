@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     if (!store) throw redirect({ to: "/onboarding" });
     return { store };
   },
-  head: () => ({ meta: [{ title: "Dashboard — Taylo" }, { name: "description", content: "Manage your Taylo store." }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Taylo" }, { name: "description", content: "Manage your Taylo store." }, { property: "og:title", content: "Dashboard \u2014 Taylo" }, { property: "og:description", content: "Manage your Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: DashboardLayout,
 });
 

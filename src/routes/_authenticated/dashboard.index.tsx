@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
     const store = (await context.queryClient.ensureQueryData(myStoreQuery))!;
     await Promise.all([context.queryClient.ensureQueryData(ordersQuery(store.id)), context.queryClient.ensureQueryData(subscriptionQuery)]);
   },
-  component: Home,
+  head: () => ({ meta: [{ title: "Store overview \u2014 Taylo" }, { name: "description", content: "Track sales, orders and your Taylo store activity." }, { property: "og:title", content: "Store overview \u2014 Taylo" }, { property: "og:description", content: "Track sales, orders and your Taylo store activity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Home,
 });
 
 function Home() {

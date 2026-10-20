@@ -8,7 +8,7 @@ import { money } from "@/lib/format";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/p/$productId")({ component: ProductPage });
+export const Route = createFileRoute("/s/$slug/p/$productId")({ head: () => ({ meta: [{ title: "Fashion design \u2014 Taylo" }, { name: "description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:title", content: "Fashion design \u2014 Taylo" }, { property: "og:description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: ProductPage });
 
 function ProductPage() {
   const { store, products } = parent.useLoaderData();

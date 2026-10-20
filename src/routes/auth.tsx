@@ -17,6 +17,7 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in to manage your Taylo fashion store." },
       { property: "og:title", content: "Log in — Taylo" },
       { property: "og:description", content: "Sign in to manage your Taylo fashion store." },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

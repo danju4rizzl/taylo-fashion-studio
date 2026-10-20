@@ -14,7 +14,7 @@ import { slugify } from "@/lib/format";
 import { uid, uploadImage } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "Set up your store — Taylo" }, { name: "description", content: "Set up your Taylo store in four quick steps." }] }),
+  head: () => ({ meta: [{ title: "Set up your store — Taylo" }, { name: "description", content: "Set up your Taylo store in four quick steps." }, { property: "og:title", content: "Set up your store \u2014 Taylo" }, { property: "og:description", content: "Set up your Taylo store in four quick steps." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Onboarding,
 });
 
