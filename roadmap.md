@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Studio settings and gallery
-- [ ] Selectable model, age, background, pose and custom prompt
-- [ ] Automatically store completed photos and show owner history
-- [ ] Public gallery with database-enforced Pro-only privacy
-- [ ] Verify settings, persistence and access rules
+- [x] Selectable model, age, background, pose and custom prompt
+- [x] Automatically store completed photos and show owner history
+- [x] Public gallery with database-enforced Pro-only privacy
+- [x] Verify real generation, reload persistence, store attachment, signed-out public access, free-plan privacy rejection, and phone layout; 19 tests passed
 
 ## AI Studio photoshoots — done
 - [x] Credit spend/refund RPCs (subscriptions.designer_id already unique)
