@@ -128,7 +128,7 @@ function StudioWorkspace({ storeId }: { storeId: string }) {
   };
   return <div className="page-enter">
     <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Your creative workspace</p><h1 className="text-3xl sm:text-4xl">AI Studio</h1></div><div className="flex flex-wrap items-center gap-2"><span className="glass rounded-full px-4 py-3 text-sm"><Sparkles className="mr-2 inline h-4 w-4" />{credits} photos left</span><Button asChild variant="outline"><Link to="/gallery"><Globe />Public gallery</Link></Button></div></div>
-    <div className="my-7 flex gap-2 border-b pb-4" role="tablist" aria-label="Studio views">{[["create", "Create a photoshoot"], ["photos", `My photos · ${photos.length}`]].map(([value, label]) => <Button key={value} role="tab" aria-selected={tab === value} variant={tab === value ? "default" : "ghost"} onClick={() => setTab(value)}>{label}</Button>)}</div>
+    <div className="my-7 flex gap-2 border-b pb-4" role="tablist" aria-label="Studio views">{([{ value: "create", label: "Create a photoshoot" }, { value: "photos", label: `My photos · ${photos.length}` }]).map(({value, label}) => <Button key={value} role="tab" aria-selected={tab === value} variant={tab === value ? "default" : "ghost"} onClick={() => setTab(value)}>{label}</Button>)}</div>
     {tab === "create" ? <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
       <div className="min-w-0">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-lg">01 / Your design</h2><Button asChild variant="ghost"><Link to="/dashboard/designs" search={{ add: true }}><ImagePlus />Add a design</Link></Button></div>
