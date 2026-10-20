@@ -1,5 +1,11 @@
 # Roadmap
 
+## Studio settings and gallery
+- [ ] Selectable model, age, background, pose and custom prompt
+- [ ] Automatically store completed photos and show owner history
+- [ ] Public gallery with database-enforced Pro-only privacy
+- [ ] Verify settings, persistence and access rules
+
 ## AI Studio photoshoots — done
 - [x] Credit spend/refund RPCs (subscriptions.designer_id already unique)
 - [x] Server helpers: Gemini-direct (GOOGLE_API_KEY) with Lovable AI Gateway fallback
