@@ -74,6 +74,7 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          welcome_email_sent_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -81,6 +82,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          welcome_email_sent_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -88,6 +90,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          welcome_email_sent_at?: string | null
         }
         Relationships: []
       }
@@ -139,33 +142,39 @@ export type Database = {
       orders: {
         Row: {
           address: string | null
+          confirmation_email_sent_at: string | null
           created_at: string
           customer_email: string
           customer_name: string
           customer_phone: string | null
           id: string
+          last_status_emailed: string | null
           status: string
           store_id: string
           total: number
         }
         Insert: {
           address?: string | null
+          confirmation_email_sent_at?: string | null
           created_at?: string
           customer_email: string
           customer_name: string
           customer_phone?: string | null
           id?: string
+          last_status_emailed?: string | null
           status?: string
           store_id: string
           total?: number
         }
         Update: {
           address?: string | null
+          confirmation_email_sent_at?: string | null
           created_at?: string
           customer_email?: string
           customer_name?: string
           customer_phone?: string | null
           id?: string
+          last_status_emailed?: string | null
           status?: string
           store_id?: string
           total?: number
@@ -271,6 +280,7 @@ export type Database = {
           currency: string
           id: string
           layout: string
+          live_email_sent_at: string | null
           logo_url: string | null
           name: string
           owner_id: string | null
@@ -287,6 +297,7 @@ export type Database = {
           currency?: string
           id?: string
           layout?: string
+          live_email_sent_at?: string | null
           logo_url?: string | null
           name: string
           owner_id?: string | null
@@ -303,6 +314,7 @@ export type Database = {
           currency?: string
           id?: string
           layout?: string
+          live_email_sent_at?: string | null
           logo_url?: string | null
           name?: string
           owner_id?: string | null
