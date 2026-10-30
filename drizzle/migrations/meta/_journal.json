@@ -36,6 +36,13 @@
       "when": 1792523397703,
       "tag": "0004_prevent_private_photo_store_exposure",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793382444060,
+      "tag": "0005_email_notification_flags",
+      "breakpoints": true
     }
   ]
 }
