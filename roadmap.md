@@ -16,8 +16,8 @@
 - [x] Verified end-to-end in preview: generated a real photoshoot, saved it, credits 10 → 9
 
 ## Email notifications
-- [ ] Email domain set up (waiting on user)
-- [ ] Welcome email on signup, store-created email
-- [ ] Customer: order received, making, shipped, delivered/thank-you emails
-- [ ] Shop owner: new order email
+- [x] Resend connected (taylo.kavaradigital.com)
+- [x] Welcome email on signup, store-created email
+- [x] Customer: order received, making, shipped, delivered/thank-you emails
+- [x] Shop owner: new order email
 - [ ] Later: buyer order tracking + purchase history page
