@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
+import { notifyNewOrder } from "@/lib/notifications.functions";
 
 const parent = getRouteApi("/s/$slug");
 
@@ -33,6 +34,7 @@ function Checkout() {
     }
     setBusy(false);
     if (error) { toast.error("We couldn't place your order. Please try again."); return; }
+    notifyNewOrder({ data: { orderId: id } }).catch((err) => console.error(err));
     cart.clear(store.slug);
     setDone(true);
   };

@@ -97,6 +97,7 @@ function Onboarding() {
         await supabase.from("order_items").insert({ order_id: id, product_id: prod.id, name: design.name, size: s.size ?? null, quantity: s.qty, price });
       }
       await supabase.from("stores").update({ visits: 128 }).eq("id", store.id);
+      sendStoreLiveEmail({ data: { storeId: store.id } }).catch((err) => console.error(err));
       await qc.invalidateQueries();
       setDone(true);
     } catch (e) {

@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ShoppingBag } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { updateOrderStatus } from "@/lib/notifications.functions";
 import { EmptyState } from "@/components/Help";
 import { myStoreQuery, ordersQuery } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -20,8 +22,14 @@ function Orders() {
   const qc = useQueryClient();
   const { data: store } = useSuspenseQuery(myStoreQuery);
   const { data: orders } = useSuspenseQuery(ordersQuery(store!.id));
+  const update = useServerFn(updateOrderStatus);
   const setStatus = async (id: string, status: string) => {
-    await supabase.from("orders").update({ status }).eq("id", id);
+    try {
+      const r = await update({ data: { orderId: id, status } });
+      if (r.emailed) toast.success("Status updated — we emailed your customer.");
+    } catch (e) {
+      toast.error((e as Error).message || "Couldn't update this order.");
+    }
     qc.invalidateQueries({ queryKey: ["orders", store!.id] });
   };
   return (
