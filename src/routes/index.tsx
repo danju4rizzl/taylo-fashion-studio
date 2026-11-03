@@ -88,7 +88,7 @@ function Landing() {
             </div>
           </div>
 
-          <div className="glass-dark page-enter rounded-3xl p-4 [animation-delay:150ms]">
+          <div className="glass-dark page-enter w-full rounded-3xl p-4 [animation-delay:150ms]">
             <div className="mb-3 flex items-center justify-between px-1 text-xs opacity-70">
               <span>taylo.shop/adirehouse</span>
               <span className="rounded-full border border-paper/20 px-2 py-0.5">Live</span>
@@ -96,7 +96,7 @@ function Landing() {
             <div className="grid grid-cols-2 gap-3">
               {PRODUCTS.map((p) => (
                 <div key={p.name} className="overflow-hidden rounded-2xl bg-paper/5">
-                  <img src={p.img} alt={p.name} loading="lazy" width={896} height={1152} className="aspect-[4/5] w-full object-cover" />
+                  <img src={p.img} alt={p.name} loading="lazy" width={896} height={1152} className="aspect-[4/5] w-full object-cover md:aspect-auto md:h-[clamp(120px,22vh,240px)]" />
                   <div className="p-2.5 text-xs">
                     <p className="truncate font-medium">{p.name}</p>
                     <p className="opacity-60">{money(p.price)}</p>
