@@ -24,7 +24,7 @@ function Nav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <nav className="glass mx-auto flex max-w-5xl items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
+      <nav className="glass-nav mx-auto flex max-w-5xl items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
         <Logo />
         <div className="hidden items-center gap-1 md:flex">
           <a href="#features" className="rounded-full px-4 py-2.5 text-sm hover:bg-accent">Features</a>
@@ -42,7 +42,7 @@ function Nav() {
         </div>
       </nav>
       {open && (
-        <div className="glass page-enter mx-auto mt-2 flex max-w-5xl flex-col rounded-3xl p-2 md:hidden">
+        <div className="glass-nav page-enter mx-auto mt-2 flex max-w-5xl flex-col rounded-3xl p-2 md:hidden">
           <a onClick={() => setOpen(false)} href="#features" className="rounded-2xl px-4 py-3">Features</a>
           <a onClick={() => setOpen(false)} href="#pricing" className="rounded-2xl px-4 py-3">Pricing</a>
           <Link to="/auth" className="rounded-2xl px-4 py-3">Log in</Link>
