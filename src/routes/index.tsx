@@ -42,7 +42,7 @@ function Nav() {
         </div>
       </nav>
       {open && (
-        <div className="glass-strong page-enter mx-auto mt-2 flex max-w-5xl flex-col rounded-3xl p-2 md:hidden">
+        <div className="glass page-enter mx-auto mt-2 flex max-w-5xl flex-col rounded-3xl p-2 md:hidden">
           <a onClick={() => setOpen(false)} href="#features" className="rounded-2xl px-4 py-3">Features</a>
           <a onClick={() => setOpen(false)} href="#pricing" className="rounded-2xl px-4 py-3">Pricing</a>
           <Link to="/auth" className="rounded-2xl px-4 py-3">Log in</Link>
