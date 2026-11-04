@@ -24,7 +24,7 @@ function Nav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <nav className="glass-strong mx-auto flex max-w-5xl items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
+      <nav className="glass mx-auto flex max-w-5xl items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
         <Logo />
         <div className="hidden items-center gap-1 md:flex">
           <a href="#features" className="rounded-full px-4 py-2.5 text-sm hover:bg-accent">Features</a>
@@ -62,6 +62,7 @@ function Landing() {
       <section className="relative min-h-[100svh] bg-ink">
         <img src="/images/hero.jpg" alt="Model in a sculptural African print gown and headwrap" width={1600} height={1008} className="absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-90" />
         <div className="bg-image-scrim absolute inset-0" />
+        <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-ink via-ink/60 to-transparent" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl items-center px-5 pb-16 pt-32">
           <div className="text-on-image page-enter">
             <p className="glass-dark mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs">
