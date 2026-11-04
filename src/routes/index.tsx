@@ -53,13 +53,6 @@ function Nav() {
   );
 }
 
-const PRODUCTS = [
-  { name: "Ọ̀ṣun Wrap Dress", price: 68000, img: "/images/product-1.jpg" },
-  { name: "Eko Two-Piece", price: 85000, img: "/images/product-2.jpg" },
-  { name: "Agbada Lite", price: 120000, img: "/images/product-3.jpg" },
-  { name: "Kampala Kimono", price: 54000, img: "/images/product-4.jpg" },
-];
-
 function Landing() {
   return (
     <div className="overflow-x-hidden">
@@ -69,12 +62,12 @@ function Landing() {
       <section className="relative min-h-[100svh] bg-ink">
         <img src="/images/hero.jpg" alt="Model in a sculptural African print gown and headwrap" width={1600} height={1008} className="absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-90" />
         <div className="bg-image-scrim absolute inset-0" />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-32 md:grid-cols-[1.2fr_1fr] md:items-center md:pt-40">
+        <div className="relative mx-auto flex min-h-[100svh] max-w-6xl items-center px-5 pb-16 pt-32">
           <div className="text-on-image page-enter">
             <p className="glass-dark mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs">
               <Sparkles className="h-3.5 w-3.5" /> AI photoshoots included
             </p>
-            <h1 className="text-5xl leading-[1.02] sm:text-6xl md:text-7xl">Your fashion brand, online in minutes.</h1>
+            <h1 className="max-w-3xl text-5xl leading-[1.02] sm:text-6xl md:text-7xl">Your fashion brand, online in minutes.</h1>
             <p className="mt-6 max-w-md text-lg opacity-75">
               Snap a photo of your design. Taylo dresses an AI model in it and puts it in your own store — ready to sell.
             </p>
@@ -85,24 +78,6 @@ function Landing() {
               <Button asChild size="lg" variant="glass-dark">
                 <Link to="/s/$slug" params={{ slug: "adirehouse" }}>See examples</Link>
               </Button>
-            </div>
-          </div>
-
-          <div className="glass-dark page-enter w-full rounded-3xl p-4 [animation-delay:150ms]">
-            <div className="mb-3 flex items-center justify-between px-1 text-xs opacity-70">
-              <span>taylo.shop/adirehouse</span>
-              <span className="rounded-full border border-paper/20 px-2 py-0.5">Live</span>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {PRODUCTS.map((p) => (
-                <div key={p.name} className="overflow-hidden rounded-2xl bg-paper/5">
-                  <img src={p.img} alt={p.name} loading="lazy" width={896} height={1152} className="aspect-[4/5] w-full object-cover md:aspect-auto md:h-[clamp(120px,22vh,240px)]" />
-                  <div className="p-2.5 text-xs">
-                    <p className="truncate font-medium">{p.name}</p>
-                    <p className="opacity-60">{money(p.price)}</p>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
