@@ -65,9 +65,7 @@ function Landing() {
         <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-ink via-ink/60 to-transparent" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl items-center px-5 pb-16 pt-32">
           <div className="text-on-image page-enter">
-            <p className="glass-dark mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs">
-              <Sparkles className="h-3.5 w-3.5" /> AI photoshoots included
-            </p>
+            
             <h1 className="max-w-3xl text-5xl leading-[1.02] sm:text-6xl md:text-7xl">Your fashion brand, online in minutes.</h1>
             <p className="mt-6 max-w-md text-lg opacity-75">
               Snap a photo of your design. Taylo dresses an AI model in it and puts it in your own store — ready to sell.
