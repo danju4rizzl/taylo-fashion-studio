@@ -32,6 +32,17 @@ function Privacy() {
         </ul>
       </section>
       <section>
+        <h2>2a. Google Sign-In and Google user data</h2>
+        <p>You can sign up or log in to Taylo with your Google account. When you do, Google shares only your <strong>name, email address and profile picture</strong> with us (the basic "openid", "email" and "profile" scopes). We do not request access to your Gmail, Google Drive, Calendar, Contacts or any other Google service.</p>
+        <ul>
+          <li><strong>How we use it:</strong> only to create and authenticate your Taylo account, show your name in the dashboard, and send service emails to your address.</li>
+          <li><strong>Sharing:</strong> we do not sell, rent or share Google user data with third parties, apart from the service providers in section 6 that run authentication and storage on our behalf.</li>
+          <li><strong>No advertising or AI training:</strong> we do not use Google user data for advertising, and we do not use it to train AI models.</li>
+          <li><strong>Storage and deletion:</strong> this data is stored securely in our authentication database. You can delete your account and this data at any time by emailing <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>, or revoke Taylo's access in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Google Account permissions</a>.</li>
+        </ul>
+        <p>Taylo's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+      </section>
+      <section>
         <h2>3. How we use information</h2>
         <ul>
           <li>To provide, maintain and improve Taylo, including hosting stores and generating photoshoots.</li>
