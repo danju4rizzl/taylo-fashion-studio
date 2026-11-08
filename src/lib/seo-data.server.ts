@@ -18,12 +18,12 @@ export async function loadSeoStores(): Promise<SeoStore[]> {
       },
     },
   });
-  const { data: stores, error: storesError } = await sb.from("stores").select("id, name, slug, tagline, created_at").eq("published", true).order("created_at");
+  const { data: stores, error: storesError } = await sb.from("stores").select("id, name, slug, tagline, created_at, updated_at").eq("published", true).order("created_at");
   if (storesError) throw new Error(storesError.message);
   if (!stores?.length) return [];
   const { data: products, error: productsError } = await sb
     .from("products")
-    .select("id, name, store_id, created_at")
+    .select("id, name, store_id, created_at, updated_at")
     .in("store_id", stores.map((s) => s.id))
     .eq("hidden", false)
     .order("created_at");
@@ -33,6 +33,7 @@ export async function loadSeoStores(): Promise<SeoStore[]> {
     name: s.name,
     tagline: s.tagline,
     created_at: s.created_at,
-    products: (products ?? []).filter((p) => p.store_id === s.id).map((p) => ({ id: p.id, name: p.name, created_at: p.created_at })),
+    updated_at: s.updated_at,
+    products: (products ?? []).filter((p) => p.store_id === s.id).map((p) => ({ id: p.id, name: p.name, created_at: p.created_at, updated_at: p.updated_at })),
   }));
 }

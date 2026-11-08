@@ -1,15 +1,31 @@
 name: IndexNow
+# The sitemap is generated live from the database, so there is nothing to rebuild here.
+# This job tells search engines (IndexNow: Bing, Yandex, etc.) about every URL in it.
 on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *" # daily, catches stores published between deploys
   deployment_status:
   workflow_dispatch:
 
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
 jobs:
   submit:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # A push to main triggers a deploy that takes a few minutes. Give it time so the new pages exist.
+      - name: Wait for the deploy
+        if: github.event_name == 'push'
+        run: sleep 300
       - run: node scripts/indexnow.mjs
