@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/lib/theme";
 import { cleanReferralCode, storeReferral } from "@/lib/referral";
 
 export const Route = createFileRoute("/auth")({
@@ -78,7 +77,6 @@ function AuthPage() {
       <div className="blob animate-float -left-24 -top-24 h-[30rem] w-[30rem]" />
       <div className="blob animate-float -bottom-32 -right-20 h-[34rem] w-[34rem] [animation-delay:-7s]" />
       <div className="absolute left-5 top-5"><Logo /></div>
-      <div className="absolute right-4 top-4"><ThemeToggle /></div>
 
       <div className="glass page-enter relative w-full max-w-sm rounded-3xl p-7">
         {sent ? (

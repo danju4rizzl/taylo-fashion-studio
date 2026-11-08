@@ -4,7 +4,6 @@ import { ArrowRight, Check, Shirt, Sparkles, Store, Menu, X } from "lucide-react
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/lib/theme";
 import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
@@ -34,7 +33,6 @@ function Nav() {
           <Link to="/auth" className="rounded-full px-4 py-2.5 text-sm hover:bg-accent">Log in</Link>
         </div>
         <div className="flex items-center gap-1">
-          <ThemeToggle />
           <Button asChild className="hidden sm:inline-flex">
             <Link to="/auth" search={{ mode: "signup" }}>Start your store</Link>
           </Button>

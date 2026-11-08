@@ -1,11 +1,14 @@
 import { canonicalLink, storePath } from "@/lib/seo";
 import { createFileRoute, Link, notFound, Outlet } from "@tanstack/react-router";
-import { ShoppingBag, Minus, Plus, X } from "lucide-react";
+import { ShoppingBag, Minus, Plus, X, LayoutDashboard } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { myStoreQuery } from "@/lib/data";
 import { getStorefront } from "@/lib/storefront.functions";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/lib/theme";
+import { storeThemeScript } from "@/lib/theme";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/s/$slug")({
   loader: async ({ params }) => {
@@ -16,7 +19,7 @@ export const Route = createFileRoute("/s/$slug")({
   head: ({ loaderData, params }) => {
     const t = loaderData ? `${loaderData.store.name} — Shop on Taylo` : "Store — Taylo";
     const d = loaderData?.store.tagline || "Shop original African fashion designs.";
-    return { links: [canonicalLink(storePath(loaderData?.store.slug ?? params.slug))], meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
+    return { scripts: loaderData ? [{ children: storeThemeScript(loaderData.store.theme) }] : [], links: [canonicalLink(storePath(loaderData?.store.slug ?? params.slug))], meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
   },
   notFoundComponent: () => (
     <div className="grid min-h-screen place-items-center p-6 text-center">
@@ -29,6 +32,15 @@ export const Route = createFileRoute("/s/$slug")({
 function StoreLayout() {
   const { store } = Route.useLoaderData();
   const cart = useCart();
+  // Shoppers always see the theme the owner chose; revert to the default when leaving.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", store.theme === "dark");
+    return () => root.classList.remove("dark");
+  }, [store.theme]);
+  // Client-only owner check: public SSR stays identical for everyone.
+  const { data: myStore } = useQuery({ ...myStoreQuery, staleTime: 60_000 });
+  const isOwner = !!myStore && myStore.id === store.id;
   const items = cart.items.filter((i) => i.storeSlug === store.slug);
   const count = items.reduce((s, i) => s + i.quantity, 0);
   const total = items.reduce((s, i) => s + i.price * i.quantity, 0);
@@ -42,7 +54,11 @@ function StoreLayout() {
             {store.name}
           </Link>
           <div className="flex items-center">
-            <ThemeToggle />
+            {isOwner && (
+              <Button asChild variant="outline" size="sm" className="mr-1 rounded-full">
+                <Link to="/dashboard"><LayoutDashboard className="h-4 w-4" /><span className="hidden sm:inline">Back to dashboard</span><span className="sm:hidden">Dashboard</span></Link>
+              </Button>
+            )}
             <button onClick={() => cart.setOpen(true)} aria-label={`Bag, ${count} items`} className="relative grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95">
               <ShoppingBag className="h-4 w-4" />
               {count > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-primary px-1 text-[10px]">{count}</span>}
