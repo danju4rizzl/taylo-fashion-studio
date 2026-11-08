@@ -192,6 +192,8 @@ function Landing() {
           <a href="#features">Features</a>
           <a href="#pricing">Pricing</a>
           <Link to="/auth">Log in</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
         </div>
         <p>© 2026 Taylo. Made in Lagos.</p>
       </footer>
