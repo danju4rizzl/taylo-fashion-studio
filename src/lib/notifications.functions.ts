@@ -6,6 +6,7 @@ import {
   newOrderOwnerEmail,
   orderReceivedEmail,
   orderStatusEmail,
+  referralRewardEmail,
   storeLiveEmail,
   welcomeEmail,
   type OrderInfo,
@@ -60,6 +61,37 @@ export const sendStoreLiveEmail = createServerFn({ method: "POST" })
     if (!isDeliverable(d?.email)) return { sent: false };
     await send(d!.email!, storeLiveEmail(store.name, store.slug), `store-live-${data.storeId}`);
     return { sent: true };
+  });
+
+/** Emails the referrer once after qualify_referral() rewarded them. Only the referred designer can trigger it. */
+export const notifyReferralReward = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { referralId: string }) => {
+    const id = String(d.referralId);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Invalid referral");
+    return { referralId: id };
+  })
+  .handler(async ({ data, context }) => {
+    const sb = await admin();
+    const { data: claimed } = await sb
+      .from("referrals")
+      .update({ reward_email_sent_at: new Date().toISOString() })
+      .eq("id", data.referralId)
+      .eq("referred_id", context.userId)
+      .eq("status", "rewarded")
+      .is("reward_email_sent_at", null)
+      .select("referrer_id, reward_credits")
+      .maybeSingle();
+    if (!claimed) return { sent: false };
+    const { data: referrer } = await sb.from("designers").select("email, full_name").eq("id", claimed.referrer_id).maybeSingle();
+    if (!isDeliverable(referrer?.email)) return { sent: false };
+    try {
+      await send(referrer!.email!, referralRewardEmail(referrer!.full_name, claimed.reward_credits), `referral-${data.referralId}`);
+      return { sent: true };
+    } catch (e) {
+      await sb.from("referrals").update({ reward_email_sent_at: null }).eq("id", data.referralId);
+      throw e;
+    }
   });
 
 async function loadOrder(orderId: string) {

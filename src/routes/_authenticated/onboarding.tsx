@@ -12,7 +12,8 @@ import { Help } from "@/components/Help";
 import { DesignForm, emptyDesign, type DesignValues } from "@/components/DesignForm";
 import { slugify } from "@/lib/format";
 import { uid, uploadImage } from "@/lib/data";
-import { sendStoreLiveEmail, sendWelcomeEmail } from "@/lib/notifications.functions";
+import { notifyReferralReward, sendStoreLiveEmail, sendWelcomeEmail } from "@/lib/notifications.functions";
+import { applyStoredReferral, clearStoredReferral } from "@/lib/referral";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [{ title: "Set up your store — Taylo" }, { name: "description", content: "Set up your Taylo store in four quick steps." }, { property: "og:title", content: "Set up your store \u2014 Taylo" }, { property: "og:description", content: "Set up your Taylo store in four quick steps." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -37,6 +38,7 @@ function Onboarding() {
   const qc = useQueryClient();
   useEffect(() => {
     sendWelcomeEmail().catch((err) => console.error(err));
+    applyStoredReferral().catch((err) => console.error(err));
   }, []);
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
@@ -88,20 +90,15 @@ function Onboarding() {
         .single();
       if (pe) throw pe;
       if (design.image) await supabase.from("product_images").insert({ product_id: prod.id, url: design.image });
-      // Sample orders so the dashboard isn't empty on day one
-      const price = Number(design.price);
-      const samples = [
-        { customer_name: "Amaka Obi", customer_email: "amaka@example.com", qty: 1, size: design.sizes[0], days: 1 },
-        { customer_name: "Tunde Bakare", customer_email: "tunde@example.com", qty: 2, size: design.sizes[1] ?? design.sizes[0], days: 3 },
-        { customer_name: "Zainab Musa", customer_email: "zainab@example.com", qty: 1, size: design.sizes[0], days: 5 },
-      ];
-      for (const s of samples) {
-        const id = crypto.randomUUID();
-        await supabase.from("orders").insert({ id, store_id: store.id, customer_name: s.customer_name, customer_email: s.customer_email, total: price * s.qty, created_at: new Date(Date.now() - s.days * 864e5).toISOString() });
-        await supabase.from("order_items").insert({ order_id: id, product_id: prod.id, name: design.name, size: s.size ?? null, quantity: s.qty, price });
-      }
-      await supabase.from("stores").update({ visits: 128 }).eq("id", store.id);
       sendStoreLiveEmail({ data: { storeId: store.id } }).catch((err) => console.error(err));
+      // Referral reward is best-effort: it must never block the store from going live.
+      try {
+        const { data: referralId } = await supabase.rpc("qualify_referral");
+        if (referralId) notifyReferralReward({ data: { referralId } }).catch((err) => console.error(err));
+      } catch (err) {
+        console.error(err);
+      }
+      clearStoredReferral();
       await qc.invalidateQueries();
       setDone(true);
     } catch (e) {

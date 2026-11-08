@@ -8,8 +8,11 @@ import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   loader: async ({ context }) => {
+    // Subscription doesn't depend on the store, so fetch it in parallel with the store;
+    // orders need store.id and start as soon as it resolves.
+    const sub = context.queryClient.ensureQueryData(subscriptionQuery);
     const store = (await context.queryClient.ensureQueryData(myStoreQuery))!;
-    await Promise.all([context.queryClient.ensureQueryData(ordersQuery(store.id)), context.queryClient.ensureQueryData(subscriptionQuery)]);
+    await Promise.all([context.queryClient.ensureQueryData(ordersQuery(store.id)), sub]);
   },
   head: () => ({ meta: [{ title: "Store overview \u2014 Taylo" }, { name: "description", content: "Track sales, orders and your Taylo store activity." }, { property: "og:title", content: "Store overview \u2014 Taylo" }, { property: "og:description", content: "Track sales, orders and your Taylo store activity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Home,
 });

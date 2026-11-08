@@ -7,9 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/lib/theme";
+import { cleanReferralCode, storeReferral } from "@/lib/referral";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup"; ref?: string } => {
+    const ref = cleanReferralCode(s["ref"]);
+    return { ...(s["mode"] === "signup" || ref ? { mode: "signup" as const } : {}), ...(ref ? { ref } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Log in or sign up — Taylo" },
@@ -23,7 +27,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { mode } = Route.useSearch();
+  const { mode, ref } = Route.useSearch();
   const [signup, setSignup] = useState(mode === "signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,6 +35,10 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    storeReferral(ref);
+  }, [ref]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -49,7 +57,7 @@ function AuthPage() {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin + "/dashboard", data: { full_name: name } },
+        options: { emailRedirectTo: window.location.origin + "/dashboard", data: { full_name: name, ...(ref ? { ref } : {}) } },
       });
       if (error) toast.error(error.message);
       else setSent(true);
