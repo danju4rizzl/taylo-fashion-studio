@@ -275,6 +275,7 @@ export type Database = {
           price: number
           sizes: string[]
           store_id: string
+          updated_at: string
         }
         Insert: {
           category?: string | null
@@ -287,6 +288,7 @@ export type Database = {
           price?: number
           sizes?: string[]
           store_id: string
+          updated_at?: string
         }
         Update: {
           category?: string | null
@@ -299,6 +301,7 @@ export type Database = {
           price?: number
           sizes?: string[]
           store_id?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -328,6 +331,7 @@ export type Database = {
           tagline: string | null
           theme: string
           visits: number
+          updated_at: string
         }
         Insert: {
           account_name?: string | null
@@ -346,6 +350,7 @@ export type Database = {
           tagline?: string | null
           theme?: string
           visits?: number
+          updated_at?: string
         }
         Update: {
           account_name?: string | null
@@ -364,6 +369,7 @@ export type Database = {
           tagline?: string | null
           theme?: string
           visits?: number
+          updated_at?: string
         }
         Relationships: []
       }

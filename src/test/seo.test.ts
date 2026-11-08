@@ -6,7 +6,7 @@ import {
 import { isProductionHost, SITE_URL } from "@/lib/site-url";
 
 const stores: SeoStore[] = [
-  { slug: "ada", name: "Ada & Co", tagline: "Bold\nprints", created_at: "2026-01-02T00:00:00Z", products: [{ id: "p1", name: "Dress", created_at: "2026-01-03T00:00:00Z" }] },
+  { slug: "ada", name: "Ada & Co", tagline: "Bold\nprints", created_at: "2026-01-02T00:00:00Z", updated_at: "2026-01-02T00:00:00Z", products: [{ id: "p1", name: "Dress", created_at: "2026-01-03T00:00:00Z", updated_at: "2026-02-10T00:00:00Z" }] },
 ];
 
 describe("seo generators", () => {
@@ -18,7 +18,14 @@ describe("seo generators", () => {
     expect(locs).toContain(`${SITE_URL}/s/ada/p/p1`);
     const xml = buildSitemapXml(entries);
     expect(xml).toContain("<urlset");
-    expect(xml).toContain("<lastmod>2026-01-03T00:00:00.000Z</lastmod>");
+    expect(xml).toContain("<lastmod>2026-02-10T00:00:00.000Z</lastmod>");
+  });
+  it("sitemap lastmod follows edits, and a product edit also moves its store page", () => {
+    const byLoc = Object.fromEntries(sitemapEntries(stores).map((e) => [e.loc, e.lastmod]));
+    expect(byLoc[`${SITE_URL}/s/ada/p/p1`]).toBe("2026-02-10T00:00:00.000Z");
+    expect(byLoc[`${SITE_URL}/s/ada`]).toBe("2026-02-10T00:00:00.000Z");
+    const edited = [{ ...stores[0]!, updated_at: "2026-03-01T00:00:00Z" }];
+    expect(Object.fromEntries(sitemapEntries(edited).map((e) => [e.loc, e.lastmod]))[`${SITE_URL}/s/ada`]).toBe("2026-03-01T00:00:00.000Z");
   });
   it("llms.txt lists stores and products", () => {
     const t = buildLlmsTxt(stores);

@@ -15,7 +15,8 @@ export type SeoStore = {
   name: string;
   tagline: string | null;
   created_at: string;
-  products: { id: string; name: string; created_at: string }[];
+  updated_at: string;
+  products: { id: string; name: string; created_at: string; updated_at: string }[];
 };
 
 const esc = (s: string) =>
@@ -35,8 +36,10 @@ export function sitemapEntries(stores: SeoStore[]): SitemapEntry[] {
   };
   STATIC_PAGES.forEach((p) => add(p.path));
   for (const s of stores) {
-    add(storePath(s.slug), s.created_at);
-    for (const p of s.products) add(productPath(s.slug, p.id), p.created_at);
+    // The store page lists its products, so it changes whenever a product does.
+    const storeMod = [s.updated_at, ...s.products.map((p) => p.updated_at)].reduce((a, b) => (new Date(b) > new Date(a) ? b : a));
+    add(storePath(s.slug), storeMod);
+    for (const p of s.products) add(productPath(s.slug, p.id), p.updated_at);
   }
   return out;
 }

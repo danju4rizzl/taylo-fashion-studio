@@ -19,6 +19,7 @@ Every published store and product is meant to be found by name in Google, Bing a
 - `sitemap.xml` and `llms.txt` list every published store and visible product, automatically, so new stores are included with no setup.
 - If the database call fails, both return **503 with `Retry-After`** (not an empty file), so a temporary error is never cached as "no stores".
 - **IndexNow** (Bing, Yandex and others): `announceStore` (`src/lib/indexnow.functions.ts`) tells search engines about the owner's store and visible products. It runs when a store is created and when a design is added or edited. It only sends from the production host, never throws, and is capped at 100 URLs.
+- `.github/workflows/indexnow.yml` submits the whole sitemap to IndexNow on every push to `main` (after a 5 minute wait for the deploy), once a day, on a successful `Production` deployment event, and on manual run. The sitemap is generated live, so no regeneration step is needed.
 - Google does not use IndexNow. Submit `https://www.taylo.shop/sitemap.xml` once in Google Search Console. New stores then get picked up as Google recrawls the sitemap.
 
 ## Owner guidance
@@ -28,5 +29,5 @@ Dashboard -> Store has a "Get found on Google" checklist: store open, a tagline 
 - Nobody can promise a ranking or a timeline. A store's own name usually shows up within days to weeks. Generic searches ("African dresses") depend on competition and content quality.
 - Product photos are long-lived signed links from the private bucket. They work for og:image and JSON-LD, but stable public image URLs would be better for image search.
 - `llms.txt` lists every store. Cap or paginate it when the number of stores grows large.
-- Sitemap `lastmod` uses `created_at`, so edits are not reflected.
+- Sitemap `lastmod` uses `updated_at` (migration `0008_updated_at.sql`, set by a trigger on `stores` and `products`). A store page also takes the newest `updated_at` of its products. The trigger ignores `visits` and `live_email_sent_at`, so page views never move it. Not covered: product photo changes (`product_images`), and removing or hiding a product, which does not touch any remaining row.
 - Not built yet: per-store sitemaps, a custom `seo_description` field (today the tagline is used), and custom domains for Pro.
