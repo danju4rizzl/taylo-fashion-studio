@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/Help";
 import { DesignForm, emptyDesign, type DesignValues } from "@/components/DesignForm";
 import { firstImage, myStoreQuery, productsQuery } from "@/lib/data";
 import { money } from "@/lib/format";
+import { announceStore } from "@/lib/indexnow.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/designs")({
   validateSearch: (s: Record<string, unknown>): { add?: boolean } => (s["add"] === true || s["add"] === "true" ? { add: true } : {}),
@@ -63,6 +64,7 @@ function Designs() {
       await supabase.from("product_images").insert({ product_id: id, url: form.image, position: -1 });
     }
     await refresh();
+    announceStore().catch((err) => console.error(err));
     setSaving(false);
     toast.success(editing ? "Design updated" : "Design added");
     close();

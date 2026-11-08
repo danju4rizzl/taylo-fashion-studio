@@ -1,4 +1,4 @@
-import { breadcrumbLd, canonicalLink, jsonLdScript, productLd, productPath, storePath } from "@/lib/seo";
+import { breadcrumbLd, canonicalLink, firstImageUrl, jsonLdScript, pageMeta, productDescription, productLd, productPath, productTitle, storeFromMatches, storePath } from "@/lib/seo";
 import { createFileRoute, getRouteApi, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Minus, Plus } from "lucide-react";
@@ -9,11 +9,23 @@ import { money } from "@/lib/format";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/p/$productId")({ head: ({ params, matches }) => {
-  const parentData = (matches as unknown as { routeId: string; loaderData?: { store: { name: string; slug: string; currency: string }; products: Parameters<typeof productLd>[1][] } }[]).find((m) => m.routeId === "/s/$slug")?.loaderData;
-  const prod = parentData?.products.find((x) => x.id === params.productId);
-  const path = productPath(params.slug, params.productId);
-  return { links: [canonicalLink(path)], scripts: parentData && prod ? [jsonLdScript(productLd(parentData.store, prod)), jsonLdScript(breadcrumbLd([{ name: "Taylo", path: "/" }, { name: parentData.store.name, path: storePath(params.slug) }, { name: prod.name, path }]))] : [], meta: [{ title: "Fashion design \u2014 Taylo" }, { name: "description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:title", content: "Fashion design \u2014 Taylo" }, { property: "og:description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }; }, component: ProductPage });
+export const Route = createFileRoute("/s/$slug/p/$productId")({
+  head: ({ params, matches }) => {
+    const data = storeFromMatches(matches);
+    const prod = data?.products.find((x) => x.id === params.productId);
+    const path = productPath(params.slug, params.productId);
+    if (!data || !prod) return { links: [canonicalLink(path)], meta: [{ title: "Design - on Taylo.shop" }, { name: "robots", content: "noindex" }] };
+    return {
+      links: [canonicalLink(path)],
+      scripts: [
+        jsonLdScript(productLd(data.store, prod)),
+        jsonLdScript(breadcrumbLd([{ name: "Taylo", path: "/" }, { name: data.store.name, path: storePath(params.slug) }, { name: prod.name, path }])),
+      ],
+      meta: pageMeta({ title: productTitle(data.store, prod), description: productDescription(data.store, prod), path, image: firstImageUrl(prod.product_images) ?? data.store.logo_url ?? undefined, type: "product" }),
+    };
+  },
+  component: ProductPage,
+});
 
 function ProductPage() {
   const { store, products } = parent.useLoaderData();

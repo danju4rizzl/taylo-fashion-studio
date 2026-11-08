@@ -1,13 +1,13 @@
 # Migrating Taylo off Lovable
 
-Status: **plan only, nothing done yet.** This lists every Lovable dependency found in the repo (audited 2026-11-08) and the order to remove them. Keep Lovable running until the cutover step. Do the code changes on a branch, because some of them (build config, preview auth) will stop the Lovable editor preview from working.
+Status: **in progress.** Email (item 2) is done: it calls Resend directly with the new `RESEND_API_KEY` from the verified `mailer.taylo.shop` domain, and a test email was accepted by Resend on 2026-11-08. Everything else below is still to do. This lists every Lovable dependency found in the repo (audited 2026-11-08) and the order to remove them. Keep Lovable running until the cutover step. Do the code changes on a branch, because some of them (build config, preview auth) will stop the Lovable editor preview from working.
 
 ## What Lovable provides today
 
 | # | Dependency | Where | Replacement |
 |---|---|---|---|
 | 1 | Build config wrapper `@lovable.dev/vite-tanstack-config` (bundles TanStack Start, React, Tailwind, tsconfig paths, Nitro with the **Cloudflare** target, `VITE_*` env injection, error-logger plugins) | `vite.config.ts`, `package.json`, `bunfig.toml` | Explicit Vite plugins (see phase 2) |
-| 2 | Email through Lovable's Resend connector gateway (`LOVABLE_API_KEY` + `RESEND_API_KEY`) | `src/lib/email/send.server.ts` | Call the Resend API directly with `RESEND_API_KEY` |
+| 2 | ~~Email through Lovable's Resend connector gateway~~ **Done.** | `src/lib/email/send.server.ts` | Now calls `https://api.resend.com/emails` directly with `RESEND_API_KEY`. Sender is `RESEND_FROM`, default `Taylo <notifications@mailer.taylo.shop>` |
 | 3 | AI Gateway fallback for image generation (`LOVABLE_API_KEY`) | `src/routes/api/studio/generate.ts`, `src/lib/studio-generate.server.ts` | Gemini direct (`GOOGLE_API_KEY`) is already the first choice. Remove the fallback. |
 | 4 | Migration runner: Drizzle with `LOVABLE_DB_MIGRATION_URL` | `drizzle.config.ts`, `drizzle/migrations/`, `package.json` | Supabase CLI migrations (see phase 3) |
 | 5 | Preview auth broker (passes the session to the Lovable editor iframe) | `src/integrations/supabase/previewAuthStorage.ts`, used by `client.ts` | Delete and use the default Supabase storage |
@@ -23,7 +23,7 @@ Status: **plan only, nothing done yet.** This lists every Lovable dependency fou
 The Supabase project (`oiqqrfwjmvjrsfzfyrap`, in `supabase/config.toml`) appears to be a standalone project, and `supabase/external-setup.sql` exists for it. **Confirm in the Supabase dashboard that your own account owns it.** If it is a Lovable Cloud managed project, phase 3 becomes a real data migration (dump and restore, plus moving the storage bucket and auth users).
 
 ## Environment variables to carry over
-- Server: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `GOOGLE_API_KEY`
+- Server: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` (new account), optional `RESEND_FROM`, `GOOGLE_API_KEY`
 - Client (build time): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
 - Drop: `LOVABLE_API_KEY`, `LOVABLE_CRON_SECRET(_PREVIOUS)`, `LOVABLE_DB_MIGRATION_URL`
 - Get the current values from the Lovable project settings or secrets before you disconnect. The service role key can be re-read from the Supabase dashboard. `RESEND_API_KEY` and `GOOGLE_API_KEY` are yours, so copy them.
@@ -33,12 +33,12 @@ The Supabase project (`oiqqrfwjmvjrsfzfyrap`, in `supabase/config.toml`) appears
 ### Phase 0: Prepare (no code changes)
 - Confirm Supabase ownership (above). If you don't own it, plan a dump and restore first.
 - Inventory secrets (above) and where the domain `taylo.shop` is registered and pointed.
-- Confirm the Resend sending domain (`notifications@taylo.shop`) is verified in your own Resend account. The gateway may have used a Lovable-managed account.
+- ✅ Resend: your own account has `mailer.taylo.shop` verified. Emails now send from `notifications@mailer.taylo.shop`. Remember to set the new `RESEND_API_KEY` in the production environment.
 - Pick a host (phase 4) and a staging URL.
 
 ### Phase 1: Remove runtime coupling (safe to do first)
 Each item works while still on Lovable, as long as the env vars exist.
-1. **Email:** in `send.server.ts`, replace the gateway URL and `LOVABLE_API_KEY` with a direct `POST https://api.resend.com/emails` using `Authorization: Bearer $RESEND_API_KEY`. Keep the `Idempotency-Key` header and the `sendEmail(to, {subject, html}, key)` signature, so `notifications.functions.ts` doesn't change.
+1. ✅ **Email (done):** `send.server.ts` posts directly to `https://api.resend.com/emails` with `Authorization: Bearer $RESEND_API_KEY`. The `Idempotency-Key` header and the `sendEmail(to, {subject, html}, key)` signature are unchanged, so `notifications.functions.ts` didn't change.
 2. **AI:** require `GOOGLE_API_KEY` in `generate.ts`, delete `generateWithGateway` and the gateway fallback in `studio-generate.server.ts`, and keep the gateway-shaped SSE output that `src/lib/stream-image.ts` parses. Update the error message when the key is missing.
 3. **Dead code:** delete `src/integrations/lovable/`, `cron-auth.ts` and the `@lovable.dev/cloud-auth-js` dependency (items 7 and 8).
 4. **Preview auth:** remove `previewAuthStorage.ts` and its use in `client.ts`.
@@ -82,5 +82,4 @@ Until phase 5 step 4 finishes, the Lovable deployment still works as long as pha
 ## Open questions
 - Does your Supabase account own `oiqqrfwjmvjrsfzfyrap`? (Decides whether phase 3 is a data migration.)
 - Which host: Cloudflare, Vercel or your own server?
-- Is the Resend domain verified in your own account?
 - Do you want error monitoring (Sentry) to replace the Lovable reporting?

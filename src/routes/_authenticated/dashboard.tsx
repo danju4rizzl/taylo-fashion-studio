@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Home, Shirt, Sparkles, ShoppingBag, Store, Settings, LogOut, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/lib/theme";
 import { myStoreQuery } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -60,8 +59,7 @@ function DashboardLayout() {
           ))}
         </nav>
         <div className="flex items-center justify-between">
-          <button onClick={signOut} className="flex h-11 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"><LogOut className="h-4 w-4" />Log out</button>
-          <ThemeToggle />
+          <button onClick={signOut} className="cursor-pointer flex h-11 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"><LogOut className="h-4 w-4" />Log out</button>
         </div>
       </aside>
 
@@ -69,8 +67,7 @@ function DashboardLayout() {
       <header className="glass-strong sticky top-0 z-20 flex items-center justify-between px-4 py-2 lg:hidden">
         <Logo />
         <div className="flex items-center">
-          <ThemeToggle />
-          <button onClick={signOut} aria-label="Log out" className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><LogOut className="h-4 w-4" /></button>
+          <button onClick={signOut} aria-label="Log out" className="cursor-pointer grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>
 

@@ -3,7 +3,6 @@ import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/lib/theme";
 
 export const LEGAL_CONTACT_EMAIL = "support@taylo.shop";
 export const LEGAL_UPDATED = "8 November 2026";
@@ -14,7 +13,6 @@ export function LegalLayout({ title, intro, children }: { title: string; intro: 
       <header className="border-b">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Logo />
-          <ThemeToggle />
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-10">
