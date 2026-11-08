@@ -51,7 +51,7 @@ function SettingsPage() {
               <Button onClick={copyLink}>Copy link</Button>
               <Button asChild variant="outline"><a href={`https://wa.me/?text=${shareText}`} target="_blank" rel="noreferrer">Share on WhatsApp</a></Button>
             </div>
-            <p className="text-sm text-muted-foreground">{referrals.referred} signed up · {referrals.rewarded} published a store · {referrals.creditsEarned} credits earned</p>
+            <p className="text-sm text-muted-foreground">{referrals.referred} signed up Â· {referrals.rewarded} published a store Â· {referrals.creditsEarned} credits earned</p>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">Your referral link isn't ready yet. Please refresh in a moment.</p>
