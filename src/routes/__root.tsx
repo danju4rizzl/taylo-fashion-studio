@@ -1,3 +1,4 @@
+import { jsonLdScript, organizationLd, websiteLd } from "@/lib/seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -87,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/talor-logo.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/talor-logo.png" },
     ],
-    scripts: [{ children: themeInitScript }],
+    scripts: [{ children: themeInitScript }, jsonLdScript(organizationLd()), jsonLdScript(websiteLd())],
   }),
   shellComponent: RootShell,
   component: RootComponent,

@@ -1,3 +1,4 @@
+import { canonicalLink } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles } from "lucide-react";
@@ -8,7 +9,8 @@ import { publicPhotosQuery } from "@/lib/studio-gallery";
 
 export const Route = createFileRoute("/gallery")({
   loader: ({ context }) => context.queryClient.ensureQueryData(publicPhotosQuery),
-  head: () => ({ meta: [
+  head: () => ({
+    links: [canonicalLink("/gallery")], meta: [
     { title: "Photoshoot Gallery — Taylo" },
     { name: "description", content: "Explore public fashion photoshoots created by designers on Taylo." },
     { property: "og:title", content: "Photoshoot Gallery — Taylo" },

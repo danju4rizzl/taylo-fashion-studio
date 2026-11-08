@@ -1,3 +1,4 @@
+import { breadcrumbLd, canonicalLink, jsonLdScript, productLd, productPath, storePath } from "@/lib/seo";
 import { createFileRoute, getRouteApi, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Minus, Plus } from "lucide-react";
@@ -8,7 +9,11 @@ import { money } from "@/lib/format";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/p/$productId")({ head: () => ({ meta: [{ title: "Fashion design \u2014 Taylo" }, { name: "description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:title", content: "Fashion design \u2014 Taylo" }, { property: "og:description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: ProductPage });
+export const Route = createFileRoute("/s/$slug/p/$productId")({ head: ({ params, matches }) => {
+  const parentData = (matches as unknown as { routeId: string; loaderData?: { store: { name: string; slug: string; currency: string }; products: Parameters<typeof productLd>[1][] } }[]).find((m) => m.routeId === "/s/$slug")?.loaderData;
+  const prod = parentData?.products.find((x) => x.id === params.productId);
+  const path = productPath(params.slug, params.productId);
+  return { links: [canonicalLink(path)], scripts: parentData && prod ? [jsonLdScript(productLd(parentData.store, prod)), jsonLdScript(breadcrumbLd([{ name: "Taylo", path: "/" }, { name: parentData.store.name, path: storePath(params.slug) }, { name: prod.name, path }]))] : [], meta: [{ title: "Fashion design \u2014 Taylo" }, { name: "description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:title", content: "Fashion design \u2014 Taylo" }, { property: "og:description", content: "Explore design photos, prices and sizes on Taylo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }; }, component: ProductPage });
 
 function ProductPage() {
   const { store, products } = parent.useLoaderData();
