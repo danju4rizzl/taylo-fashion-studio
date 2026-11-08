@@ -1,11 +1,12 @@
+import { GoogleGenAI } from "@google/genai";
+
 // Server-only: AI photoshoot generation for the Studio.
 // Order of providers: the designer's own Google Gemini key (GOOGLE_API_KEY)
 // when configured, otherwise the Lovable AI Gateway as fallback.
 
-export const GEMINI_MODEL = "gemini-3.1-flash-lite-image";
+export const GEMINI_MODEL = "models/gemini-nano-banana-2.1";
 export const GATEWAY_MODEL = "google/gemini-3.1-flash-lite-image";
 const GATEWAY_BASE = "https://ai.gateway.lovable.dev";
-const GOOGLE_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 export type SourceImage = { mimeType: string; data: string };
 
@@ -45,7 +46,7 @@ export function extractGeminiImage(json: unknown): string | null {
 }
 
 /**
- * Direct Google Gemini API, used when the workspace provides GOOGLE_API_KEY.
+ * Direct Google Gemini via the official @google/genai SDK (Interactions API).
  * Non-streaming on purpose: returns the finished image, or null on any failure
  * so the caller can fall back to the gateway.
  */
@@ -55,19 +56,26 @@ export async function generateWithGeminiDirect(
   image: SourceImage,
 ): Promise<string | null> {
   try {
-    const res = await fetch(`${GOOGLE_BASE}/models/${GEMINI_MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          { role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: image.mimeType, data: image.data } }] },
-        ],
-        generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
-      }),
-    });
-    if (!res.ok) return null;
-    return extractGeminiImage(await res.json());
-  } catch {
+    const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
+    const interaction = await ai.interactions.create({
+      model: GEMINI_MODEL,
+      input: [
+        { type: "text", text: prompt },
+        { type: "image", data: image.data, mime_type: image.mimeType },
+      ],
+      generation_config: { image_config: { image_size: "1K" } },
+      response_modalities: ["image"],
+    } as never);
+    for (const step of interaction.steps ?? []) {
+      if (step.type !== "model_output" || !step.content) continue;
+      for (const part of step.content) {
+        if (part.type === "image" && typeof part.data === "string" && part.data.length > 100) return part.data;
+      }
+    }
+    console.error(`[studio] Gemini ${GEMINI_MODEL} returned no image`);
+    return null;
+  } catch (error) {
+    console.error(`[studio] Gemini ${GEMINI_MODEL} failed:`, error instanceof Error ? error.message : error);
     return null;
   }
 }

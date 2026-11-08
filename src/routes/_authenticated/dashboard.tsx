@@ -4,6 +4,7 @@ import { Home, Shirt, Sparkles, ShoppingBag, Store, Settings, LogOut, ExternalLi
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { myStoreQuery } from "@/lib/data";
+import { ReferralPromo, resetReferralPromo } from "@/components/ReferralPromo";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   beforeLoad: async ({ context }) => {
@@ -31,6 +32,7 @@ function DashboardLayout() {
   const signOut = async () => {
     await qc.cancelQueries();
     qc.clear();
+    resetReferralPromo();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   };
@@ -58,6 +60,7 @@ function DashboardLayout() {
             </Link>
           ))}
         </nav>
+        <ReferralPromo />
         <div className="flex items-center justify-between">
           <button onClick={signOut} className="cursor-pointer flex h-11 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"><LogOut className="h-4 w-4" />Log out</button>
         </div>

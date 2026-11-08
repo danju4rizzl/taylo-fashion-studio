@@ -121,7 +121,7 @@ Put secrets in `.env.local`, which is gitignored. **Never commit service keys.**
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | server | Supabase connection (public key) |
 | `SUPABASE_SERVICE_ROLE_KEY` | server only | Admin client for emails and server functions |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | browser | Supabase client |
-| `GOOGLE_API_KEY` | server | Gemini image generation |
+| `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) | server | Gemini image generation |
 | `RESEND_API_KEY` | server | Sending emails |
 | `LOVABLE_API_KEY` | server | Needed today only for the AI fallback. Going away when we [leave Lovable](docs/migrating-from-lovable.md). |
 

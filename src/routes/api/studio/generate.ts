@@ -72,7 +72,7 @@ export const Route = createFileRoute("/api/studio/generate")({
         const prompt = buildPhotoshootPrompt(styleNote);
 
         // 1) The workspace's own Google Gemini key, when configured.
-        const googleKey = process.env["GOOGLE_API_KEY"];
+        const googleKey = process.env["GOOGLE_API_KEY"] || process.env["GEMINI_API_KEY"];
         if (googleKey) {
           const b64 = await generateWithGeminiDirect(googleKey, prompt, image);
           if (b64) {
@@ -88,7 +88,9 @@ export const Route = createFileRoute("/api/studio/generate")({
         const lovableKey = process.env["LOVABLE_API_KEY"];
         if (!lovableKey) {
           await refund();
-          return jsonError(500, "The photo studio isn't configured yet.");
+          return googleKey
+            ? jsonError(502, "The photo studio couldn't create that photo. Your credit was returned — please try again.")
+            : jsonError(500, "The photo studio isn't configured yet.");
         }
         let upstream: Response;
         try {
