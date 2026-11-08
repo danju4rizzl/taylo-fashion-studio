@@ -59,6 +59,18 @@ export function storeLiveEmail(storeName: string, slug: string) {
   };
 }
 
+export function referralRewardEmail(name: string | null, credits: number) {
+  return {
+    subject: `You earned ${credits} free AI credits`,
+    html: layout(
+      `You earned ${credits} AI credits!`,
+      p(`${name ? `Hi ${esc(name)}, s` : "S"}omeone you referred just published their first store on Taylo.`) +
+        p(`We've added <strong>${credits} free AI credits</strong> to your account. Use them to create AI photoshoots of your designs.`),
+      { label: "Open my dashboard", url: `${SITE_URL}/dashboard` },
+    ),
+  };
+}
+
 export type OrderInfo = { storeName: string; customerName: string; total: number; currency: string; items: Item[]; shortId: string };
 
 export function orderReceivedEmail(o: OrderInfo) {

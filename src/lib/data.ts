@@ -53,6 +53,22 @@ export const subscriptionQuery = queryOptions({
   },
 });
 
+export const referralsQuery = queryOptions({
+  queryKey: ["referrals"],
+  queryFn: async () => {
+    const { data: code } = await supabase.rpc("my_referral_code");
+    const { data: rows } = await supabase.from("referrals").select("status, reward_credits");
+    const list = rows ?? [];
+    const rewarded = list.filter((r) => r.status === "rewarded");
+    return {
+      code: code ?? null,
+      referred: list.length,
+      rewarded: rewarded.length,
+      creditsEarned: rewarded.reduce((n, r) => n + r.reward_credits, 0),
+    };
+  },
+});
+
 export function firstImage(p: { product_images?: { url: string; position: number }[] | null }) {
   const imgs = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position);
   return imgs[0]?.url;

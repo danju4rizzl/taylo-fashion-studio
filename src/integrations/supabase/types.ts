@@ -74,6 +74,8 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          referral_code: string | null
+          referred_by: string | null
           welcome_email_sent_at: string | null
         }
         Insert: {
@@ -82,6 +84,8 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          referral_code?: string | null
+          referred_by?: string | null
           welcome_email_sent_at?: string | null
         }
         Update: {
@@ -90,7 +94,42 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          referral_code?: string | null
+          referred_by?: string | null
           welcome_email_sent_at?: string | null
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          referred_id: string
+          referrer_id: string
+          reward_credits: number
+          reward_email_sent_at: string | null
+          rewarded_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referred_id: string
+          referrer_id: string
+          reward_credits?: number
+          reward_email_sent_at?: string | null
+          rewarded_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referred_id?: string
+          referrer_id?: string
+          reward_credits?: number
+          reward_email_sent_at?: string | null
+          rewarded_at?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -357,10 +396,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_referral: { Args: { _code: string }; Returns: boolean }
       is_slug_available: { Args: { _slug: string }; Returns: boolean }
       order_store: { Args: { _order: string }; Returns: string }
       owns_store: { Args: { _store: string }; Returns: boolean }
+      my_referral_code: { Args: never; Returns: string }
       product_store: { Args: { _product: string }; Returns: string }
+      qualify_referral: { Args: never; Returns: string }
       refund_ai_credit: { Args: never; Returns: undefined }
       spend_ai_credit: { Args: never; Returns: number }
       store_is_published: { Args: { _store: string }; Returns: boolean }
