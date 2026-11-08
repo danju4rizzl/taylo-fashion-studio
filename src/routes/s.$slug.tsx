@@ -1,3 +1,4 @@
+import { canonicalLink, storePath } from "@/lib/seo";
 import { createFileRoute, Link, notFound, Outlet } from "@tanstack/react-router";
 import { ShoppingBag, Minus, Plus, X } from "lucide-react";
 import { getStorefront } from "@/lib/storefront.functions";
@@ -12,10 +13,10 @@ export const Route = createFileRoute("/s/$slug")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const t = loaderData ? `${loaderData.store.name} — Shop on Taylo` : "Store — Taylo";
     const d = loaderData?.store.tagline || "Shop original African fashion designs.";
-    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
+    return { links: [canonicalLink(storePath(loaderData?.store.slug ?? params.slug))], meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
   },
   notFoundComponent: () => (
     <div className="grid min-h-screen place-items-center p-6 text-center">

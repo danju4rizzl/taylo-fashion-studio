@@ -1,6 +1,6 @@
 // Plain HTML email templates in Taylo's black/white style. Pure functions — safe to unit test.
 
-export const SITE_URL = "https://taylo-app.lovable.app";
+export const SITE_URL = "https://www.taylo.shop";
 
 export function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

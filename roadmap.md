@@ -16,7 +16,7 @@
 - [x] Verified end-to-end in preview: generated a real photoshoot, saved it, credits 10 → 9
 
 ## Email notifications
-- [x] Resend connected (taylo.kavaradigital.com)
+- [x] Resend connected (taylo.shop)
 - [x] Welcome email on signup, store-created email
 - [x] Customer: order received, making, shipped, delivered/thank-you emails
 - [x] Shop owner: new order email

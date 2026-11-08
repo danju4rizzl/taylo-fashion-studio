@@ -1,3 +1,4 @@
+import { canonicalLink } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Shirt, Sparkles, Store, Menu, X } from "lucide-react";
 import { useState } from "react";
@@ -8,6 +9,7 @@ import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [canonicalLink("/")],
     meta: [
       { title: "Taylo — Your fashion brand, online in minutes" },
       { name: "description", content: "African fashion designers launch an online store in a few taps and create AI photoshoots of their designs on models." },
@@ -190,6 +192,8 @@ function Landing() {
           <a href="#features">Features</a>
           <a href="#pricing">Pricing</a>
           <Link to="/auth">Log in</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
         </div>
         <p>© 2026 Taylo. Made in Lagos.</p>
       </footer>

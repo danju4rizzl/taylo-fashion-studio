@@ -1,3 +1,4 @@
+import { jsonLdScript, organizationLd, websiteLd } from "@/lib/seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -75,16 +76,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Taylo" },
       { property: "og:description", content: "Your fashion brand, online in minutes." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://www.taylo.shop/talor-logo.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://www.taylo.shop/talor-logo.png" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/talor-logo.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/talor-logo.png" },
     ],
-    scripts: [{ children: themeInitScript }],
+    scripts: [{ children: themeInitScript }, jsonLdScript(organizationLd()), jsonLdScript(websiteLd())],
   }),
   shellComponent: RootShell,
   component: RootComponent,

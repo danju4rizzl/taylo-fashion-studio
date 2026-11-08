@@ -1,5 +1,5 @@
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
-const FROM = "Taylo <notifications@taylo.kavaradigital.com>";
+const FROM = "Taylo <notifications@taylo.shop>";
 
 export async function sendEmail(to: string, msg: { subject: string; html: string }, idempotencyKey?: string) {
   const lovableKey = process.env["LOVABLE_API_KEY"];
