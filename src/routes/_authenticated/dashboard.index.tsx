@@ -53,7 +53,7 @@ function Home() {
       <div className="mt-4 grid grid-cols-3 gap-3">
         <Link to="/dashboard/designs" search={{ add: true }} className="glass lift flex flex-col items-center gap-2 rounded-3xl p-4 text-center text-sm active:scale-95"><Plus className="h-5 w-5" />Add a design</Link>
         <Link to="/dashboard/studio" className="glass lift flex flex-col items-center gap-2 rounded-3xl p-4 text-center text-sm active:scale-95"><Wand2 className="h-5 w-5" />AI photoshoot</Link>
-        <button onClick={() => { navigator.clipboard.writeText(`${location.origin}/s/${store!.slug}`); toast.success("Store link copied"); }} className="glass lift flex flex-col items-center gap-2 rounded-3xl p-4 text-center text-sm active:scale-95"><Share2 className="h-5 w-5" />Share store</button>
+        <button onClick={() => { navigator.clipboard.writeText(`${location.origin}/s/${store!.slug}`); toast.success("Store link copied"); }} className="cursor-pointer glass lift flex flex-col items-center gap-2 rounded-3xl p-4 text-center text-sm active:scale-95"><Share2 className="h-5 w-5" />Share store</button>
       </div>
 
       <div className="mt-10 flex items-center justify-between">

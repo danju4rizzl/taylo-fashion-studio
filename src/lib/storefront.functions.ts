@@ -24,7 +24,7 @@ export const getStorefront = createServerFn({ method: "GET" })
     const sb = publicClient();
     const { data: store } = await sb
       .from("stores")
-      .select("id, name, slug, tagline, logo_url, layout, currency")
+      .select("id, name, slug, tagline, logo_url, layout, currency, theme")
       .eq("slug", data.slug)
       .eq("published", true)
       .maybeSingle();

@@ -326,6 +326,7 @@ export type Database = {
           published: boolean
           slug: string
           tagline: string | null
+          theme: string
           visits: number
         }
         Insert: {
@@ -343,6 +344,7 @@ export type Database = {
           published?: boolean
           slug: string
           tagline?: string | null
+          theme?: string
           visits?: number
         }
         Update: {
@@ -360,6 +362,7 @@ export type Database = {
           published?: boolean
           slug?: string
           tagline?: string | null
+          theme?: string
           visits?: number
         }
         Relationships: []

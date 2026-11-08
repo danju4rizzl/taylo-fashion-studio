@@ -4,7 +4,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/lib/theme";
 import { publicPhotosQuery } from "@/lib/studio-gallery";
 
 export const Route = createFileRoute("/gallery")({
@@ -22,7 +21,7 @@ export const Route = createFileRoute("/gallery")({
 function Gallery() {
   const { data: photos } = useSuspenseQuery(publicPhotosQuery);
   return <div className="min-h-screen">
-    <header className="border-b"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><Logo /><div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="outline"><Link to="/dashboard/studio"><Sparkles />AI Studio</Link></Button></div></div></header>
+    <header className="border-b"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><Logo /><div className="flex items-center gap-2"><Button asChild variant="outline"><Link to="/dashboard/studio"><Sparkles />AI Studio</Link></Button></div></div></header>
     <main className="mx-auto max-w-6xl px-5 py-10">
       <Button asChild variant="ghost" className="mb-6"><Link to="/"><ArrowLeft />Home</Link></Button>
       <div className="mb-8"><p className="mb-2 text-sm text-muted-foreground">Made by the Taylo community</p><h1 className="text-4xl sm:text-5xl">Photoshoot gallery</h1></div>

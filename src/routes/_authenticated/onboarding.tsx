@@ -14,6 +14,7 @@ import { slugify } from "@/lib/format";
 import { uid, uploadImage } from "@/lib/data";
 import { notifyReferralReward, sendStoreLiveEmail, sendWelcomeEmail } from "@/lib/notifications.functions";
 import { applyStoredReferral, clearStoredReferral } from "@/lib/referral";
+import { announceStore } from "@/lib/indexnow.functions";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [{ title: "Set up your store — Taylo" }, { name: "description", content: "Set up your Taylo store in four quick steps." }, { property: "og:title", content: "Set up your store \u2014 Taylo" }, { property: "og:description", content: "Set up your Taylo store in four quick steps." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -91,6 +92,7 @@ function Onboarding() {
       if (pe) throw pe;
       if (design.image) await supabase.from("product_images").insert({ product_id: prod.id, url: design.image });
       sendStoreLiveEmail({ data: { storeId: store.id } }).catch((err) => console.error(err));
+      announceStore().catch((err) => console.error(err));
       // Referral reward is best-effort: it must never block the store from going live.
       try {
         const { data: referralId } = await supabase.rpc("qualify_referral");

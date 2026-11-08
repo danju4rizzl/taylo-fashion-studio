@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { myStoreQuery, referralsQuery, subscriptionQuery } from "@/lib/data";
 import { referralLink } from "@/lib/referral";
-import { ThemeToggle } from "@/lib/theme";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(subscriptionQuery), context.queryClient.ensureQueryData(referralsQuery)]),
@@ -29,6 +28,12 @@ function SettingsPage() {
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["my-store"] });
     toast.success("Payout details saved");
+  };
+  const setTheme = async (theme: "light" | "dark") => {
+    const { error } = await supabase.from("stores").update({ theme }).eq("id", store!.id);
+    if (error) { toast.error(error.message); return; }
+    qc.invalidateQueries({ queryKey: ["my-store"] });
+    toast.success(`Storefront set to ${theme} mode`);
   };
   const pro = sub?.plan === "pro";
   return (
@@ -68,8 +73,12 @@ function SettingsPage() {
         <Button onClick={save}>Save</Button>
       </section>
       <section className="glass flex items-center justify-between rounded-3xl p-6">
-        <div><h2 className="text-lg">Appearance</h2><p className="text-sm text-muted-foreground">Switch between light and dark</p></div>
-        <ThemeToggle />
+        <div><h2 className="text-lg">Storefront appearance</h2><p className="text-sm text-muted-foreground">Shoppers always see your store in this mode. Currently {store!.theme === "dark" ? "dark" : "light"}.</p></div>
+        <div className="flex gap-2">
+          {(["light", "dark"] as const).map((t) => (
+            <Button key={t} variant={store!.theme === t ? "default" : "outline"} onClick={() => setTheme(t)} className="capitalize">{t}</Button>
+          ))}
+        </div>
       </section>
     </div>
   );

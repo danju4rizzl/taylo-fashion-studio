@@ -51,7 +51,7 @@ A platform where African fashion designers launch an online store in a few taps 
 - Order confirmation and status emails. 💌
 
 ### 💌 Emails
-Sent through [Resend](https://resend.com) from `notifications@taylo.shop`. Each email is sent at most once, even on retries.
+Sent through [Resend](https://resend.com) from `notifications@mailer.taylo.shop`. Each email is sent at most once, even on retries.
 - Designer: welcome, store is live, new order, and a referral reward. 🎁
 - Customer: order received, making, shipped, delivered.
 
@@ -123,7 +123,7 @@ Put secrets in `.env.local`, which is gitignored. **Never commit service keys.**
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | browser | Supabase client |
 | `GOOGLE_API_KEY` | server | Gemini image generation |
 | `RESEND_API_KEY` | server | Sending emails |
-| `LOVABLE_API_KEY` | server | Needed today for the email gateway and the AI fallback. Going away when we [leave Lovable](docs/migrating-from-lovable.md). |
+| `LOVABLE_API_KEY` | server | Needed today only for the AI fallback. Going away when we [leave Lovable](docs/migrating-from-lovable.md). |
 
 ---
 
