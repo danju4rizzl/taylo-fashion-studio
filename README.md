@@ -1,30 +1,254 @@
-# Taylo Fashion Studio
+<div align="center">
 
-Build a web app called "Taylo" — a platform where African fashion designers can launch an online store in a few clicks and generate AI photoshoots of their designs worn by AI models.
+# 🧵 Taylo Fashion Studio
 
-DESIGN SYSTEM (very important — apply everywhere) - Strict black and white theme. Pure black (#000000), pure white (#FFFFFF), and grays only. No other colors anywhere, including buttons, badges, and charts. - Apple-style "liquid glass" effect on cards, navigation bar, modals, and floating panels: - Semi-transparent backgrounds (white at 8–12% opacity on dark sections, black at 4–6% on light sections) - backdrop-filter: blur(24px) saturate(180%) - 1px borders in white at 15–20% opacity - Subtle inner highlight along the top edge (inset box-shadow) to mimic light hitting glass - Soft, large-radius shadows - Rounded corners: 20–28px on cards, full pill shape on buttons - Glass only looks good over something, so place large soft black/white gradient blobs and high-contrast fashion photography behind glass elements. - Typography: Inter or SF-style sans-serif. Large, tight headlines (font-weight 600, letter-spacing -0.02em). Generous whitespace. - Smooth micro-interactions: buttons scale slightly on press, cards lift on hover, page transitions fade and slide gently. - Fully responsive and mobile-first — most designers will use this on their phones. - Support both light mode (white base) and dark mode (black base), with a toggle. USER-FRIENDLINESS RULES - Every main action reachable in 2 taps or fewer. - Plain, friendly language. No jargon ("Add a design", not "Create SKU"). - Empty states with a clear next step and a short illustration-style message. - Inline help tooltips on anything non-obvious. - Large tap targets (min 44px), clear focus states, good contrast for accessibility. - Show progress indicators for anything that takes time (especially AI generation). PAGES TO BUILD NOW
+**Your fashion brand, online in minutes.**
 
-1. Landing page - Floating glass navigation bar (logo, Features, Pricing, Log in, "Start your store" button) - Hero: big headline "Your fashion brand, online in minutes." with subtext about AI photoshoots, two buttons (Start free / See examples), and a glass card showing a sample store preview - Section: "From fabric to photoshoot" — 3 glass cards explaining: Upload your design → AI dresses a model → Sell instantly - Before/after showcase: a flat garment photo next to an AI model wearing it - Pricing section with two glass cards: - Pay-as-you-sell: free to start, small fee per sale - Pro monthly subscription: lower per-sale fee, more AI generations, custom domain - Testimonials and a final call to action - Clean footer 2. Sign up / log in - Email and Google sign-in - Glass card centered over a soft gradient background 3. Store setup onboarding (step-by-step wizard, 4 steps with a progress bar) - Step 1: Brand name and store link (taylo.shop/brandname), with live availability check - Step 2: Upload logo, pick a store layout (3 black-and-white templates with previews) - Step 3: Add your first design (photo upload, name, price in Naira with currency option, sizes) - Step 4: Connect payouts (bank account details placeholder) → "Your store is live!" celebration screen 4. Designer dashboard - Glass sidebar on desktop, bottom tab bar on mobile: Home, Designs, AI Studio, Orders, Store, Settings - Home: sales this week, orders, store visits, AI credits left (as glass stat cards), recent orders list, quick actions - Designs: grid of products with search, filters, and an "Add design" button; edit, hide, or delete each 5. Public storefront (what customers see) - Clean, minimal product grid - Product page with image gallery, size selector, quantity, and "Add to bag" - Glass slide-in cart panel and simple checkout page
+A platform where African fashion designers launch an online store in a few taps and create AI photoshoots of their designs worn by AI models. 🇳🇬✨
 
-BACKEND - Use Supabase for authentication, database, and image storage. - Tables: designers, stores, products, product_images, orders, order_items, ai_generations, subscriptions. - Row-level security so designers only see and edit their own data. - Use realistic placeholder data so every screen looks complete.
+[Website](https://www.taylo.shop) · [Roadmap](#-roadmap) · [Contributing](#-contributing) · [Referral system](#-referral-system)
 
-This project was built with [Lovable](https://lovable.dev).
+</div>
 
-## Build with Lovable
+---
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/0025c2f2-21ce-4d96-8844-bd5f01a3d422).
+## 📖 Table of contents
+- [✨ Features](#-features)
+- [🎁 Referral system](#-referral-system)
+- [🧰 Tech stack](#-tech-stack)
+- [🚀 Getting started](#-getting-started)
+- [🔐 Environment variables](#-environment-variables)
+- [🗄️ Database and migrations](#️-database-and-migrations)
+- [🗂️ Project structure](#️-project-structure)
+- [🎨 Design system](#-design-system)
+- [🧪 Scripts and testing](#-scripts-and-testing)
+- [🗺️ Roadmap](#-roadmap)
+- [🤝 Contributing](#-contributing)
+- [🙏 Credits](#-credits)
+- [📄 License](#-license)
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+---
 
-## Development
+## ✨ Features
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### 🛍️ For designers
+- **Store in 4 steps** 🪄: a guided onboarding wizard with a brand name, a store link (`taylo.shop/yourbrand`) with a live availability check, a logo, one of 3 layouts (Gallery, Editorial, Minimal), a first design and payout details.
+- **Dashboard** 📊: sales, orders, store visits and AI credits at a glance, plus Designs, AI Studio, Orders, Store and Settings pages. A sidebar on desktop and a bottom tab bar on mobile.
+- **Designs** 👗: add, edit, hide or delete products, with photos, price (₦ or other currency) and sizes.
+- **Orders** 📦: see orders and move them through *new → making → shipped → delivered*. The buyer is emailed at each step.
+- **Store settings** 🏪: edit your storefront and your bank payout details.
+
+### 🤖 AI Studio
+- Create **AI photoshoots** of a design worn by a model, with a choice of model, age, background, pose and a custom prompt.
+- Live progress with a stop button. Results are saved automatically and kept in your history.
+- Add a generated photo to a design in one tap.
+- **Credits:** every new designer gets **10 free credits**, and each generation costs 1. A failed generation is refunded automatically.
+- **Public gallery** 🖼️: completed photos can appear in a public gallery. **Private photos are Pro-only**, enforced by a database trigger.
+
+### 🛒 For customers
+- A clean storefront with a product grid, product pages (gallery, sizes, quantity) and a slide-in bag.
+- Simple checkout with **bank-transfer** payment to the designer's account.
+- Order confirmation and status emails. 💌
+
+### 💌 Emails
+Sent through [Resend](https://resend.com) from `notifications@taylo.shop`. Each email is sent at most once, even on retries.
+- Designer: welcome, store is live, new order, and a referral reward. 🎁
+- Customer: order received, making, shipped, delivered.
+
+### 🌍 Discoverability (SEO and AI search)
+Sitemap, `robots.txt`, `llms.txt`, canonical URLs, JSON-LD, and [IndexNow](https://www.indexnow.org) submission after each production deploy. 🔎
+
+### 💸 Pricing
+| Plan | Price | Fee per sale | Includes |
+|---|---|---|---|
+| **Pay-as-you-sell** | Free | 5% | Store, dashboard, 10 free AI credits |
+| **Pro** | ₦15,000 / month | 2% | Private photos, more AI credits, custom domain, priority support |
+
+> ⚠️ Online payment for Pro isn't wired up yet, so Pro is set manually for now. See the [roadmap](#-roadmap).
+
+---
+
+## 🎁 Referral system
+
+Designers can invite other designers and earn free AI credits. **Phase 1 is live.**
+
+- 🔗 Every designer has a personal link on **Settings → Refer & earn**: `/auth?mode=signup&ref=CODE`, with Copy and WhatsApp share buttons.
+- 🎉 **Reward:** the referrer gets **10 free AI credits** when the person they invited signs up *and* publishes their first store (with at least one product). Signing up alone earns nothing.
+- 📧 The referrer gets an email when the reward lands.
+- 🛡️ **Abuse guards:** no self-referral, one referrer per person, a published store with a product is required, and a cap of 50 rewards per referrer per month. Credits are only granted by the `qualify_referral()` database function.
+- 🔮 **Coming next:** Pro-month and money rewards, milestone bonuses, an Ambassador badge, a "Made with Taylo" footer link, and a leaderboard. These wait for a payment gateway.
+
+Full details, the data model and the later phases are in [`docs/referrals.md`](docs/referrals.md).
+
+---
+
+## 🧰 Tech stack
+
+| Area | Tools |
+|---|---|
+| Framework | [TanStack Start](https://tanstack.com/start) (SSR), TanStack Router, TanStack Query, React |
+| Styling | Tailwind CSS, [shadcn/ui](https://ui.shadcn.com) components, custom "liquid glass" utilities |
+| Backend | [Supabase](https://supabase.com): Postgres with Row Level Security, Auth (email and Google), private Storage |
+| AI | Google Gemini for image generation, streamed to the browser over SSE |
+| Email | Resend |
+| Server | Nitro (Cloudflare target by default) |
+| Tooling | Vite, TypeScript, Vitest, ESLint, Prettier, Bun |
+
+---
+
+## 🚀 Getting started
+
+**You need:** [Bun](https://bun.sh) (the repo has a `bun.lock`; npm also works), Node.js 20+, and a Supabase project.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/danju4rizzl/taylo-fashion-studio.git
+cd taylo-fashion-studio
+bun install
+# create .env.local with the variables listed below
+bun run dev
 ```
+
+Open the URL Vite prints. 🎉
+
+---
+
+## 🔐 Environment variables
+
+Put secrets in `.env.local`, which is gitignored. **Never commit service keys.** 🔒
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | server | Supabase connection (public key) |
+| `SUPABASE_SERVICE_ROLE_KEY` | server only | Admin client for emails and server functions |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | browser | Supabase client |
+| `GOOGLE_API_KEY` | server | Gemini image generation |
+| `RESEND_API_KEY` | server | Sending emails |
+| `LOVABLE_API_KEY` | server | Needed today for the email gateway and the AI fallback. Going away when we [leave Lovable](docs/migrating-from-lovable.md). |
+
+---
+
+## 🗄️ Database and migrations
+
+- Migrations are plain SQL files in [`drizzle/migrations/`](drizzle/migrations), numbered `0000`, `0001`, and so on, and listed in `meta/_journal.json`.
+- [`supabase/external-setup.sql`](supabase/external-setup.sql) is the same schema in one file, for running in the Supabase SQL editor on a fresh project.
+- Generated types live in `src/integrations/supabase/types.ts`.
+- Main tables: `designers`, `stores`, `products`, `product_images`, `orders`, `order_items`, `ai_generations`, `subscriptions`, `referrals`.
+- 🔒 **Row Level Security** is on everywhere. Designers only see and edit their own data, and the public storefront reads only published stores.
+- Private AI photos use storage paths in the private `designs` bucket and are served through an RLS-checked route, never through permanent public links.
+
+**Adding a migration:**
+1. Add `drizzle/migrations/000N_name.sql` and an entry in `meta/_journal.json`.
+2. Append it to `supabase/external-setup.sql`.
+3. Update `src/integrations/supabase/types.ts`.
+4. Anything that changes credits or plans must go through a `SECURITY DEFINER` function. Clients can't write `subscriptions` directly.
+
+---
+
+## 🗂️ Project structure
+
+```text
+src/
+├── routes/              # Pages and API routes (TanStack file routing)
+│   ├── index.tsx        # Landing page
+│   ├── auth.tsx         # Sign up / log in (+ referral capture)
+│   ├── gallery.tsx      # Public AI photo gallery
+│   ├── s.$slug.*        # Public storefront, product pages, checkout
+│   ├── _authenticated/  # Onboarding and the designer dashboard
+│   └── api/studio/      # AI generation (SSE) and public image routes
+├── components/          # Shared UI (shadcn components in ui/)
+├── lib/                 # Data queries, email templates, server functions, referral helpers
+├── integrations/supabase/  # Supabase clients, middleware, generated types
+└── styles.css           # Theme tokens and glass/blob/page-enter utilities
+drizzle/migrations/      # SQL migrations
+supabase/                # Consolidated setup SQL
+docs/                    # Referral system and Lovable migration docs
+```
+
+---
+
+## 🎨 Design system
+
+- ⚫⚪ **Strict black and white** with grays only. No other colors in buttons, badges or charts.
+- 🪟 Apple-style **liquid glass** on cards, nav and panels. Use the `@utility` classes in `src/styles.css` (`glass`, `blob`, `page-enter`) and don't hand-roll colors.
+- 🔤 Inter or SF-style type, tight headlines, generous whitespace.
+- 📱 Mobile-first, with light and dark mode and a toggle.
+- 🗣️ Plain, friendly language ("Add a design", not "Create SKU"), and 44px minimum tap targets.
+
+---
+
+## 🧪 Scripts and testing
+
+| Command | What it does |
+|---|---|
+| `bun run dev` | Start the dev server |
+| `bun run build` | Production build |
+| `bun run preview` | Preview the production build |
+| `bun run test` | Run the Vitest suite |
+| `bun run lint` | ESLint |
+| `bun run format` | Prettier |
+| `bun run indexnow` | Submit URLs to IndexNow |
+
+---
+
+## 🗺️ Roadmap
+
+The short version is below. The detailed, checkable list is in [`roadmap.md`](roadmap.md).
+
+**✅ Done**
+- Landing page, auth (email and Google), 4-step onboarding, dashboard, storefront and checkout
+- AI Studio with credits, settings, saved history and a public gallery with Pro-only privacy
+- Transactional emails (designer and customer)
+- SEO and AI-search baseline, privacy and terms pages
+- Referral system, phase 1 🎁
+
+**🔜 Next**
+- 💳 Payment gateway (e.g. Paystack) and a real "Go Pro" flow
+- 🔁 Monthly AI credits for Pro, and credit top-ups
+- 🎁 Referral phases 2–6 (plan and money rewards, milestones, badge, footer link, leaderboard)
+- 🚚 Move off Lovable to our own hosting and Supabase migrations. See [`docs/migrating-from-lovable.md`](docs/migrating-from-lovable.md).
+
+**🔭 Later**
+- 🌐 Custom domains for Pro stores
+- 🧾 Buyer order tracking and purchase history
+- 📈 Better analytics and error monitoring
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome. 💛
+
+1. **Fork** the repo and create a branch: `git switch -c feature/short-description`.
+2. **Set up** locally (see [Getting started](#-getting-started)).
+3. **Make your change.** Keep it focused, follow the [design system](#-design-system), and match the code around it.
+4. **Check it:**
+   ```sh
+   bun run lint
+   bun run test
+   bun run build
+   ```
+5. **Open a pull request** against `main` that explains what changed and why, with screenshots for UI changes. 📸
+
+**Ground rules**
+- 🚫 **Don't rewrite published history** (force-push, or rebase, amend or squash pushed commits). `main` is connected to Lovable, and rewriting it can wipe project history there.
+- 🔑 Never commit secrets. `.env.local` is gitignored for a reason.
+- 🗄️ Database changes need a migration and the follow-up steps in [Database and migrations](#️-database-and-migrations).
+- 🔒 Keep RLS intact. Credits and plans may only change through `SECURITY DEFINER` functions.
+- 📝 Update the docs and this README when behavior changes.
+
+**Found a bug or have an idea?** Open an issue with steps to reproduce, or a short description of the idea. 🐛💡
+
+---
+
+## 🙏 Credits
+
+- 👨🏾‍💻 Built and maintained by [@danju4rizzl](https://github.com/danju4rizzl).
+- 💜 Started with [Lovable](https://lovable.dev) ([editor project](https://lovable.dev/projects/0025c2f2-21ce-4d96-8844-bd5f01a3d422)). We're planning to move off it. See the [migration plan](docs/migrating-from-lovable.md).
+- 🧱 [TanStack](https://tanstack.com), [Supabase](https://supabase.com), [shadcn/ui](https://ui.shadcn.com), [Tailwind CSS](https://tailwindcss.com), [Resend](https://resend.com), [Google Gemini](https://ai.google.dev), [Vite](https://vitejs.dev) and [Vitest](https://vitest.dev).
+- 🌍 And the African fashion designers this is built for. 🧵
+
+---
+
+## 📄 License
+
+There is no license file in this repository yet, so by default **all rights are reserved**. If you'd like to allow others to use or contribute under specific terms, add a `LICENSE` file (MIT is a common choice).
