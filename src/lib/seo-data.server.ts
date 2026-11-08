@@ -6,7 +6,7 @@ import type { SeoStore } from "./seo";
 export async function loadSeoStores(): Promise<SeoStore[]> {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return [];
+  if (!url || !key) throw new Error("Supabase is not configured");
   const sb = createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
@@ -18,14 +18,16 @@ export async function loadSeoStores(): Promise<SeoStore[]> {
       },
     },
   });
-  const { data: stores } = await sb.from("stores").select("id, name, slug, tagline, created_at").eq("published", true).order("created_at");
+  const { data: stores, error: storesError } = await sb.from("stores").select("id, name, slug, tagline, created_at").eq("published", true).order("created_at");
+  if (storesError) throw new Error(storesError.message);
   if (!stores?.length) return [];
-  const { data: products } = await sb
+  const { data: products, error: productsError } = await sb
     .from("products")
     .select("id, name, store_id, created_at")
     .in("store_id", stores.map((s) => s.id))
     .eq("hidden", false)
     .order("created_at");
+  if (productsError) throw new Error(productsError.message);
   return stores.map((s) => ({
     slug: s.slug,
     name: s.name,

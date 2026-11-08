@@ -9,10 +9,18 @@ import { Label } from "@/components/ui/label";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
 import { notifyNewOrder } from "@/lib/notifications.functions";
+import { pageMeta, storeFromMatches, withSuffix } from "@/lib/seo";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/checkout")({ head: () => ({ meta: [{ title: "Store checkout \u2014 Taylo" }, { name: "description", content: "Complete your fashion order with this Taylo store." }, { property: "og:title", content: "Store checkout \u2014 Taylo" }, { property: "og:description", content: "Complete your fashion order with this Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Checkout });
+export const Route = createFileRoute("/s/$slug/checkout")({
+  head: ({ params, matches }) => {
+    const data = storeFromMatches(matches);
+    const name = data?.store.name ?? "Store";
+    return { meta: pageMeta({ title: withSuffix(`Checkout - ${name}`), description: `Complete your order with ${name}.`, path: `/s/${encodeURIComponent(params.slug)}/checkout`, noindex: true }) };
+  },
+  component: Checkout,
+});
 
 function Checkout() {
   const { store } = parent.useLoaderData();

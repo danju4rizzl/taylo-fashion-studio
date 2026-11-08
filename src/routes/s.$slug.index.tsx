@@ -1,10 +1,26 @@
-import { canonicalLink, storePath } from "@/lib/seo";
+import { breadcrumbLd, canonicalLink, jsonLdScript, productListLd, storeFromMatches, storeLd, storePath } from "@/lib/seo";
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { money } from "@/lib/format";
 
 const parent = getRouteApi("/s/$slug");
 
-export const Route = createFileRoute("/s/$slug/")({ head: ({ params }) => ({ links: [canonicalLink(storePath(params.slug))], meta: [{ title: "Fashion collection \u2014 Taylo" }, { name: "description", content: "Browse original fashion designs in this Taylo store." }, { property: "og:title", content: "Fashion collection \u2014 Taylo" }, { property: "og:description", content: "Browse original fashion designs in this Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: StoreHome });
+export const Route = createFileRoute("/s/$slug/")({
+  head: ({ params, matches }) => {
+    const data = storeFromMatches(matches);
+    const path = storePath(params.slug);
+    return {
+      links: [canonicalLink(path)],
+      scripts: data
+        ? [
+            jsonLdScript(storeLd(data.store, data.products)),
+            ...(data.products.length ? [jsonLdScript(productListLd(data.store, data.products))] : []),
+            jsonLdScript(breadcrumbLd([{ name: "Taylo", path: "/" }, { name: data.store.name, path }])),
+          ]
+        : [],
+    };
+  },
+  component: StoreHome,
+});
 
 function img(p: { product_images: { url: string; position: number }[] }) {
   return [...p.product_images].sort((a, b) => a.position - b.position)[0]?.url;

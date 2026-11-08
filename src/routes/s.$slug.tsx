@@ -1,4 +1,4 @@
-import { canonicalLink, storePath } from "@/lib/seo";
+import { pageMeta, storeDescription, storeImage, storePath, storeTitle } from "@/lib/seo";
 import { createFileRoute, Link, notFound, Outlet } from "@tanstack/react-router";
 import { ShoppingBag, Minus, Plus, X, LayoutDashboard } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -17,9 +17,13 @@ export const Route = createFileRoute("/s/$slug")({
     return data;
   },
   head: ({ loaderData, params }) => {
-    const t = loaderData ? `${loaderData.store.name} — Shop on Taylo` : "Store — Taylo";
-    const d = loaderData?.store.tagline || "Shop original African fashion designs.";
-    return { scripts: loaderData ? [{ children: storeThemeScript(loaderData.store.theme) }] : [], links: [canonicalLink(storePath(loaderData?.store.slug ?? params.slug))], meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
+    if (!loaderData) return { meta: [{ title: "Store - on Taylo.shop" }, { name: "robots", content: "noindex" }] };
+    const { store, products } = loaderData;
+    // Canonical links are set per page (store home, product) so they never conflict.
+    return {
+      scripts: [{ children: storeThemeScript(store.theme) }],
+      meta: pageMeta({ title: storeTitle(store), description: storeDescription(store, products), path: storePath(store.slug ?? params.slug), image: storeImage(store, products) }),
+    };
   },
   notFoundComponent: () => (
     <div className="grid min-h-screen place-items-center p-6 text-center">
