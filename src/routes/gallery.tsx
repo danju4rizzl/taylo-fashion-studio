@@ -1,4 +1,5 @@
 import { canonicalLink } from "@/lib/seo";
+import { GallerySkeleton } from "@/components/PageSkeletons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles } from "lucide-react";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/gallery")({
     { property: "og:description", content: "Fashion designs brought to life by the Taylo community." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
-  component: Gallery,
+  pendingComponent: GallerySkeleton, component: Gallery,
 });
 function Gallery() {
   const { data: photos } = useSuspenseQuery(publicPhotosQuery);

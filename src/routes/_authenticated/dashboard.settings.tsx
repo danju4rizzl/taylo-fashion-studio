@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SettingsSkeleton } from "@/components/PageSkeletons";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -8,10 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { myStoreQuery, referralsQuery, subscriptionQuery } from "@/lib/data";
 import { referralLink } from "@/lib/referral";
+import { cleanAccountNumber } from "@/lib/design-form";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(subscriptionQuery), context.queryClient.ensureQueryData(referralsQuery)]),
-  head: () => ({ meta: [{ title: "Account settings \u2014 Taylo" }, { name: "description", content: "Manage your Taylo plan, payout details and appearance." }, { property: "og:title", content: "Account settings \u2014 Taylo" }, { property: "og:description", content: "Manage your Taylo plan, payout details and appearance." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: SettingsPage,
+  head: () => ({ meta: [{ title: "Account settings \u2014 Taylo" }, { name: "description", content: "Manage your Taylo plan, payout details and appearance." }, { property: "og:title", content: "Account settings \u2014 Taylo" }, { property: "og:description", content: "Manage your Taylo plan, payout details and appearance." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), pendingComponent: SettingsSkeleton, component: SettingsPage,
 });
 
 function SettingsPage() {
@@ -28,12 +30,6 @@ function SettingsPage() {
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["my-store"] });
     toast.success("Payout details saved");
-  };
-  const setTheme = async (theme: "light" | "dark") => {
-    const { error } = await supabase.from("stores").update({ theme }).eq("id", store!.id);
-    if (error) { toast.error(error.message); return; }
-    qc.invalidateQueries({ queryKey: ["my-store"] });
-    toast.success(`Storefront set to ${theme} mode`);
   };
   const pro = sub?.plan === "pro";
   return (
@@ -67,18 +63,14 @@ function SettingsPage() {
         {(["bank_name", "account_number", "account_name"] as const).map((k) => (
           <div key={k} className="space-y-1.5">
             <Label htmlFor={k} className="capitalize">{k.replace("_", " ")}</Label>
-            <Input id={k} className="h-11 rounded-xl" value={bank[k]} onChange={(e) => setBank({ ...bank, [k]: e.target.value })} />
+            <Input id={k} className="h-11 rounded-xl" inputMode={k === "account_number" ? "numeric" : undefined} value={bank[k]} onChange={(e) => setBank({ ...bank, [k]: k === "account_number" ? cleanAccountNumber(e.target.value) : e.target.value })} />
           </div>
         ))}
         <Button onClick={save}>Save</Button>
       </section>
-      <section className="glass flex items-center justify-between rounded-3xl p-6">
-        <div><h2 className="text-lg">Storefront appearance</h2><p className="text-sm text-muted-foreground">Shoppers always see your store in this mode. Currently {store!.theme === "dark" ? "dark" : "light"}.</p></div>
-        <div className="flex gap-2">
-          {(["light", "dark"] as const).map((t) => (
-            <Button key={t} variant={store!.theme === t ? "default" : "outline"} onClick={() => setTheme(t)} className="capitalize">{t}</Button>
-          ))}
-        </div>
+      <section className="glass flex flex-wrap items-center justify-between gap-3 rounded-3xl p-6">
+        <div><h2 className="text-lg">Storefront appearance</h2><p className="text-sm text-muted-foreground">Layout, colour mode and what's for sale now live on the Store page, with a live preview.</p></div>
+        <Button asChild variant="outline"><Link to="/dashboard/store">Customise your store</Link></Button>
       </section>
     </div>
   );

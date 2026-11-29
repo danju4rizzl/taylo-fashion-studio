@@ -158,7 +158,24 @@
 @utility bg-image-scrim {
   background: linear-gradient(90deg, oklch(0 0 0 / 0.85), oklch(0 0 0 / 0.2) 70%, transparent);
 }
+/* Storefront cover photos: dark at the bottom so the brand name stays readable. */
+@utility bg-image-scrim-up {
+  background: linear-gradient(0deg, oklch(0 0 0 / 0.8), oklch(0 0 0 / 0.25) 55%, transparent);
+}
 
+/* Indeterminate bar on the full-screen loader; still and dimmed when motion is reduced. */
+@utility loading-bar {
+  animation: loading-bar 1.2s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}
+@keyframes loading-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
 @keyframes page-in {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }

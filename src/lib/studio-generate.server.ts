@@ -1,10 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 
 // Server-only: AI photoshoot generation for the Studio.
-// Order of providers: the designer's own Google Gemini key (GOOGLE_API_KEY)
-// when configured, otherwise the Lovable AI Gateway as fallback.
+// Order of providers: the workspace's Google Gemini key (GOOGLE_API_KEY or
+// GEMINI_API_KEY) when configured, otherwise the Lovable AI Gateway as fallback.
 
-export const GEMINI_MODEL = "models/gemini-nano-banana-2.1";
+export const GEMINI_MODEL = "gemini-nano-banana-2.1";
 export const GATEWAY_MODEL = "google/gemini-3.1-flash-lite-image";
 const GATEWAY_BASE = "https://ai.gateway.lovable.dev";
 
@@ -45,38 +45,41 @@ export function extractGeminiImage(json: unknown): string | null {
   return null;
 }
 
+export type GeminiResult =
+  | { ok: true; b64: string }
+  /** `unavailable`: billing/quota/key problem on our side — retrying won't help until it's fixed. */
+  | { ok: false; unavailable: boolean };
+
 /**
- * Direct Google Gemini via the official @google/genai SDK (Interactions API).
- * Non-streaming on purpose: returns the finished image, or null on any failure
- * so the caller can fall back to the gateway.
+ * Direct Google Gemini via the official @google/genai SDK, using the same
+ * generateContent + responseModalities: [IMAGE] shape as Firebase AI Logic.
+ * Non-streaming on purpose: returns the finished image, or a failure the caller
+ * can fall back from. Never throws.
  */
 export async function generateWithGeminiDirect(
   apiKey: string,
   prompt: string,
   image: SourceImage,
-): Promise<string | null> {
+): Promise<GeminiResult> {
   try {
-    const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
-    const interaction = await ai.interactions.create({
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      input: [
-        { type: "text", text: prompt },
-        { type: "image", data: image.data, mime_type: image.mimeType },
+      contents: [
+        { role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: image.mimeType, data: image.data } }] },
       ],
-      generation_config: { image_config: { image_size: "1K" } },
-      response_modalities: ["image"],
-    } as never);
-    for (const step of interaction.steps ?? []) {
-      if (step.type !== "model_output" || !step.content) continue;
-      for (const part of step.content) {
-        if (part.type === "image" && typeof part.data === "string" && part.data.length > 100) return part.data;
-      }
-    }
-    console.error(`[studio] Gemini ${GEMINI_MODEL} returned no image`);
-    return null;
+      config: { responseModalities: ["IMAGE"] },
+    });
+    const b64 = extractGeminiImage(response);
+    if (b64) return { ok: true, b64 };
+    const reason = response.candidates?.[0]?.finishReason ?? response.promptFeedback?.blockReason ?? "no image";
+    console.error(`[studio] Gemini ${GEMINI_MODEL} returned no image (${reason})`);
+    return { ok: false, unavailable: false };
   } catch (error) {
-    console.error(`[studio] Gemini ${GEMINI_MODEL} failed:`, error instanceof Error ? error.message : error);
-    return null;
+    const status = (error as { status?: number })?.status;
+    console.error(`[studio] Gemini ${GEMINI_MODEL} failed (${status ?? "network"}):`, error instanceof Error ? error.message : error);
+    // 401/403 bad key, 402 prepaid credits depleted, 429 quota exhausted.
+    return { ok: false, unavailable: status === 401 || status === 402 || status === 403 || status === 429 };
   }
 }
 

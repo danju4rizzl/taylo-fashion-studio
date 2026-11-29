@@ -1,6 +1,12 @@
 import { createParser } from "eventsource-parser";
 import { flushSync } from "react-dom";
 
+/** Providers return PNG, JPEG or WebP; the first bytes say which. */
+export function imageDataUrl(b64: string): string {
+  const type = b64.startsWith("/9j/") ? "jpeg" : b64.startsWith("UklGR") ? "webp" : "png";
+  return `data:image/${type};base64,${b64}`;
+}
+
 type ImagePayload = { type?: string; b64_json?: string; error?: { message?: string } };
 
 export async function streamImage(
@@ -74,7 +80,7 @@ export async function streamImage(
       const b64 = payload.b64_json;
       const isFinal = type === "image_generation.completed" || type === "image_edit.completed";
       // React batches callbacks from coalesced SSE events unless each frame is committed here.
-      flushSync(() => onFrame(`data:image/png;base64,${b64}`, isFinal));
+      flushSync(() => onFrame(imageDataUrl(b64), isFinal));
       if (isFinal) sawCompleted = true;
     },
   });
@@ -104,7 +110,7 @@ export async function streamImage(
     const json = (await replay.json()) as { data?: { b64_json?: string }[] };
     const b64 = json.data?.[0]?.b64_json;
     if (!b64) throw new Error("Image generation returned no image");
-    onFrame(`data:image/png;base64,${b64}`, true);
+    onFrame(imageDataUrl(b64), true);
     return;
   }
   if (!sawCompleted) throw new Error("Image stream ended without a completed event");

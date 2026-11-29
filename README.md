@@ -33,13 +33,22 @@ A platform where African fashion designers launch an online store in a few taps 
 
 ### 🛍️ For designers
 - **Store in 4 steps** 🪄: a guided onboarding wizard with a brand name, a store link (`taylo.shop/yourbrand`) with a live availability check, a logo, one of 3 layouts (Gallery, Editorial, Minimal), a first design and payout details.
-- **Dashboard** 📊: sales, orders, store visits and AI credits at a glance, plus Designs, AI Studio, Orders, Store and Settings pages. A sidebar on desktop and a bottom tab bar on mobile.
+- **Dashboard** 📊: sales, orders, store visits and AI credits at a glance, plus Designs, Photo Studio, Orders, Store and Settings pages. A collapsible sidebar with an AI photo credit bar on desktop, and a bottom tab bar on mobile.
 - **Designs** 👗: add, edit, hide or delete products, with photos, price (₦ or other currency) and sizes.
 - **Orders** 📦: see orders and move them through *new → making → shipped → delivered*. The buyer is emailed at each step.
 - **Store settings** 🏪: edit your storefront and your bank payout details.
 
-### 🤖 AI Studio
-- Create **AI photoshoots** of a design worn by a model, with a choice of model, age, background, pose and a custom prompt.
+### 📸 Listing helper (hybrid AI)
+- Add a design photo, and the app drafts the product name and description and says whether the photo is good enough for a photoshoot.
+- Writes a **social caption** from that listing, with a plain note that it can be slow depending on internet and device.
+- Runs on **Gemini Nano in Chrome** when available and falls back to **Gemini in the cloud**, both through **Firebase AI Logic**. The result shows where it ran.
+- Code: [`src/lib/garment-ai.ts`](src/lib/garment-ai.ts). Details: [docs/firebase-ai-logic.md](docs/firebase-ai-logic.md). Setup: [below](#-firebase-ai-logic-setup).
+
+### 🤖 Photo Studio
+- Create **AI photoshoots** of a design worn by a model.
+- Two views: **Simple** (three quick choices) and **Pro** (picture-based model, scene, shot and styling steps with optional extras). Details: [docs/photo-studio.md](docs/photo-studio.md).
+- A free **live preview** changes as you choose, a short guide helps first-time users, and a confirmation shows the cost before generating.
+- If generation fails or you're offline, a labelled preview is made on your device.
 - Live progress with a stop button. Results are saved automatically and kept in your history.
 - Add a generated photo to a design in one tap.
 - **Credits:** every new designer gets **10 free credits**, and each generation costs 1. A failed generation is refunded automatically.
@@ -104,7 +113,7 @@ Full details, the data model and the later phases are in [`docs/referrals.md`](d
 git clone https://github.com/danju4rizzl/taylo-fashion-studio.git
 cd taylo-fashion-studio
 bun install
-# create .env.local with the variables listed below
+cp .env.example .env   # then fill in the values
 bun run dev
 ```
 
@@ -114,7 +123,7 @@ Open the URL Vite prints. 🎉
 
 ## 🔐 Environment variables
 
-Put secrets in `.env.local`, which is gitignored. **Never commit service keys.** 🔒
+All settings live in one file, `.env`, which is gitignored; `.env.example` lists every variable. **Never commit service keys.** 🔒
 
 | Variable | Where | Purpose |
 |---|---|---|
@@ -123,7 +132,23 @@ Put secrets in `.env.local`, which is gitignored. **Never commit service keys.**
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | browser | Supabase client |
 | `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) | server | Gemini image generation |
 | `RESEND_API_KEY` | server | Sending emails |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | browser | Firebase AI Logic (listing helper) |
+| `VITE_FIREBASE_RECAPTCHA_SITE_KEY` | browser | App Check (reCAPTCHA Enterprise) |
+| `FIREBASE_APPCHECK_DEBUG_TOKEN` | local dev only | App Check debug token |
 | `LOVABLE_API_KEY` | server | Needed today only for the AI fallback. Going away when we [leave Lovable](docs/migrating-from-lovable.md). |
+
+---
+
+## 🔥 Firebase AI Logic setup
+
+The listing helper stays hidden until these are set.
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com) (the free Spark plan is enough) and add a **Web app**. Copy its config into the `VITE_FIREBASE_*` variables.
+2. Open **AI Logic**, click **Get started** and choose the **Gemini Developer API**.
+3. Open **App Check**, register the web app with **reCAPTCHA Enterprise**, and put the site key in `VITE_FIREBASE_RECAPTCHA_SITE_KEY`.
+4. For local development, run the app, use the helper once, copy the debug token printed in the browser console, add it under **App Check → Manage debug tokens**, and save it as `FIREBASE_APPCHECK_DEBUG_TOKEN` in `.env`. Do not give it a `VITE_` prefix: builds copy every `VITE_` value into the public bundle.
+5. Optional: add a `garment_model` string parameter in **Remote Config** to switch the cloud model without a deploy.
+6. For on-device inference, use desktop Chrome 139+, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart. Other browsers use the cloud model.
 
 ---
 
@@ -161,7 +186,7 @@ src/
 └── styles.css           # Theme tokens and glass/blob/page-enter utilities
 drizzle/migrations/      # SQL migrations
 supabase/                # Consolidated setup SQL
-docs/                    # Referral system and Lovable migration docs
+docs/                    # Photo Studio, Firebase AI Logic, referrals, SEO and migration docs
 ```
 
 ---
@@ -196,7 +221,7 @@ The short version is below. The detailed, checkable list is in [`roadmap.md`](ro
 
 **✅ Done**
 - Landing page, auth (email and Google), 4-step onboarding, dashboard, storefront and checkout
-- AI Studio with credits, settings, saved history and a public gallery with Pro-only privacy
+- Photo Studio with Simple and Pro views, credits, saved history and a public gallery with Pro-only privacy
 - Transactional emails (designer and customer)
 - SEO and AI-search baseline, privacy and terms pages
 - Referral system, phase 1 🎁
@@ -231,7 +256,7 @@ Contributions are welcome. 💛
 
 **Ground rules**
 - 🚫 **Don't rewrite published history** (force-push, or rebase, amend or squash pushed commits). `main` is connected to Lovable, and rewriting it can wipe project history there.
-- 🔑 Never commit secrets. `.env.local` is gitignored for a reason.
+- 🔑 Never commit secrets. `.env` is gitignored for a reason.
 - 🗄️ Database changes need a migration and the follow-up steps in [Database and migrations](#️-database-and-migrations).
 - 🔒 Keep RLS intact. Credits and plans may only change through `SECURITY DEFINER` functions.
 - 📝 Update the docs and this README when behavior changes.
@@ -251,4 +276,4 @@ Contributions are welcome. 💛
 
 ## 📄 License
 
-There is no license file in this repository yet, so by default **all rights are reserved**. If you'd like to allow others to use or contribute under specific terms, add a `LICENSE` file (MIT is a common choice).
+Licensed under the [Apache License 2.0](LICENSE).

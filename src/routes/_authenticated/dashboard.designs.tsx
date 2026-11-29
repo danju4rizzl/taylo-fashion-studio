@@ -1,15 +1,20 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { DesignsSkeleton } from "@/components/PageSkeletons";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Shirt, Loader2 } from "lucide-react";
+import { ArrowRight, Images, Pencil, Plus, Search, Trash2, Shirt, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/Help";
 import { DesignForm, emptyDesign, type DesignValues } from "@/components/DesignForm";
 import { firstImage, myStoreQuery, productsQuery } from "@/lib/data";
 import { money } from "@/lib/format";
+import { coverPhoto } from "@/lib/product-photos";
+import { AiBadge } from "@/components/AiBadge";
+import { DesignPhotos } from "@/components/DesignPhotos";
 import { announceStore } from "@/lib/indexnow.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/designs")({
@@ -18,10 +23,10 @@ export const Route = createFileRoute("/_authenticated/dashboard/designs")({
     const store = (await context.queryClient.ensureQueryData(myStoreQuery))!;
     await context.queryClient.ensureQueryData(productsQuery(store.id));
   },
-  head: () => ({ meta: [{ title: "Your designs \u2014 Taylo" }, { name: "description", content: "Manage the designs and photos in your Taylo store." }, { property: "og:title", content: "Your designs \u2014 Taylo" }, { property: "og:description", content: "Manage the designs and photos in your Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Designs,
+  head: () => ({ meta: [{ title: "Your designs \u2014 Taylo" }, { name: "description", content: "Manage the designs and photos in your Taylo store." }, { property: "og:title", content: "Your designs \u2014 Taylo" }, { property: "og:description", content: "Manage the designs and photos in your Taylo store." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), pendingComponent: DesignsSkeleton, component: Designs,
 });
 
-const FILTERS = ["All", "Showing", "Hidden"] as const;
+const FILTERS = ["All", "For sale", "Hidden"] as const;
 
 function Designs() {
   const { add } = Route.useSearch();
@@ -34,6 +39,7 @@ function Designs() {
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<DesignValues>(emptyDesign);
   const [saving, setSaving] = useState(false);
+  const [photosFor, setPhotosFor] = useState<string | null>(null);
   const open = !!add || editing !== null;
 
   const list = products.filter(
@@ -49,6 +55,7 @@ function Designs() {
 
   const save = async (): Promise<void> => {
     if (!form.name.trim() || !Number(form.price)) { toast.error("Add a name and price first"); return; }
+    if (form.sizes.length === 0) { toast.error("Pick at least one size so customers can order"); return; }
     setSaving(true);
     const row = { name: form.name, price: Number(form.price), currency: form.currency, sizes: form.sizes, description: form.description };
     let id = editing;
@@ -73,7 +80,7 @@ function Designs() {
   const toggleHide = async (id: string, hidden: boolean) => {
     await supabase.from("products").update({ hidden: !hidden }).eq("id", id);
     refresh();
-    toast(hidden ? "Now showing in your store" : "Hidden from your store");
+    toast(hidden ? "Now for sale in your store" : "Hidden from your store");
   };
   const remove = async (id: string) => {
     if (!confirm("Delete this design? This can't be undone.")) return;
@@ -85,9 +92,19 @@ function Designs() {
   return (
     <div className="page-enter">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl sm:text-4xl">Designs</h1>
+        <div>
+          <h1 className="text-3xl sm:text-4xl">Designs</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Every piece you make, with its photos, price and sizes. Switch on <span className="font-medium text-foreground">For sale</span> to put it in your store.</p>
+        </div>
         <Button onClick={() => navigate({ to: "/dashboard/designs", search: { add: true } })}><Plus />Add a design</Button>
       </div>
+
+      {products.length > 0 && (
+        <Link to="/dashboard/store" className="glass mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-accent">
+          <span><span className="font-medium">{products.filter((p) => !p.hidden).length} of {products.length} for sale.</span> <span className="text-muted-foreground">Choose your layout and see a preview on the Store page.</span></span>
+          <ArrowRight className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <div className="glass flex h-11 flex-1 items-center gap-2 rounded-full px-4">
@@ -111,20 +128,26 @@ function Designs() {
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
           {list.map((p) => {
-            const img = firstImage(p);
+            const cover = coverPhoto(p.product_images);
+            const img = cover?.url;
             return (
               <div key={p.id} className={`glass lift overflow-hidden rounded-3xl ${p.hidden ? "opacity-60" : ""}`}>
                 <div className="relative aspect-[4/5] bg-muted">
                   {img ? <img src={img} alt={p.name} loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-muted-foreground"><Shirt /></div>}
+                  {cover?.is_ai && <AiBadge />}
                   {p.hidden && <span className="glass-strong absolute left-2 top-2 rounded-full px-2.5 py-1 text-xs">Hidden</span>}
                 </div>
                 <div className="p-3">
                   <p className="truncate text-sm font-medium">{p.name}</p>
                   <p className="text-sm text-muted-foreground">{money(Number(p.price), p.currency)}</p>
-                  <div className="mt-2 flex gap-1">
-                    <button aria-label="Edit" onClick={() => startEdit(p)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><Pencil className="h-4 w-4" /></button>
-                    <button aria-label={p.hidden ? "Show" : "Hide"} onClick={() => toggleHide(p.id, p.hidden)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent">{p.hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}</button>
-                    <button aria-label="Delete" onClick={() => remove(p.id)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><Trash2 className="h-4 w-4" /></button>
+                  <label className="mt-2 flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm">
+                    <span className={p.hidden ? "text-muted-foreground" : ""}>{p.hidden ? "Hidden" : "For sale"}</span>
+                    <Switch checked={!p.hidden} onCheckedChange={() => toggleHide(p.id, p.hidden)} aria-label={`Sell ${p.name} in your store`} />
+                  </label>
+                  <div className="flex gap-1 border-t border-border pt-1">
+                    <button aria-label={`Photos for ${p.name}`} title="Photos and cover" onClick={() => setPhotosFor(p.id)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><Images className="h-4 w-4" /></button>
+                    <button aria-label={`Edit ${p.name}`} title="Edit" onClick={() => startEdit(p)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><Pencil className="h-4 w-4" /></button>
+                    <button aria-label={`Delete ${p.name}`} title="Delete" onClick={() => remove(p.id)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-accent"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
               </div>
@@ -132,6 +155,8 @@ function Designs() {
           })}
         </div>
       )}
+
+      <DesignPhotos design={products.find((p) => p.id === photosFor) ?? null} storeId={store!.id} onOpenChange={(o) => !o && setPhotosFor(null)} />
 
       <Sheet open={open} onOpenChange={(o) => !o && close()}>
         <SheetContent className="glass-strong w-full overflow-y-auto sm:max-w-md">

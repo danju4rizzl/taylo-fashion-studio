@@ -23,7 +23,7 @@ export const productsQuery = (storeId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, product_images(url, position, is_ai)")
+        .select("*, product_images(id, url, position, is_ai)")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false });
       if (error) throw error;

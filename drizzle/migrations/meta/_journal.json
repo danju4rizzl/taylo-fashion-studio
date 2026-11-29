@@ -64,6 +64,20 @@
       "when": 1794100000000,
       "tag": "0008_updated_at",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794200000000,
+      "tag": "0009_store_customization",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794300000000,
+      "tag": "0010_ai_photo_label",
+      "breakpoints": true
     }
   ]
 }
