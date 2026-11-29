@@ -1,4 +1,5 @@
 import { pageMeta, storeDescription, storeImage, storePath, storeTitle } from "@/lib/seo";
+import { StorefrontSkeleton } from "@/components/PageSkeletons";
 import { createFileRoute, Link, notFound, Outlet } from "@tanstack/react-router";
 import { ShoppingBag, Minus, Plus, X, LayoutDashboard } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/s/$slug")({
       <div><h1 className="text-3xl">This store isn't open</h1><p className="mt-2 text-muted-foreground">Check the link and try again.</p><Button asChild className="mt-6"><Link to="/">Go to Taylo</Link></Button></div>
     </div>
   ),
-  component: StoreLayout,
+  pendingComponent: StorefrontSkeleton, component: StoreLayout,
 });
 
 function StoreLayout() {
@@ -51,6 +52,7 @@ function StoreLayout() {
 
   return (
     <div className="relative min-h-screen">
+      {store.announcement && <p className="bg-inverse px-4 py-2 text-center text-xs text-inverse-foreground sm:text-sm">{store.announcement}</p>}
       <header className="sticky top-0 z-30 px-3 pt-3">
         <div className="glass-strong mx-auto flex max-w-6xl items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
           <Link to="/s/$slug" params={{ slug: store.slug }} className="flex items-center gap-2 font-semibold tracking-tight">

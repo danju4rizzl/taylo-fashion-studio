@@ -31,9 +31,9 @@ function Terms() {
         <p>You confirm that you own or have the rights to everything you upload and that it does not infringe anyone else's rights.</p>
       </section>
       <section>
-        <h2>4. AI Studio and credits</h2>
+        <h2>4. Photo Studio and credits</h2>
         <ul>
-          <li>AI Studio uses credits. Each generation spends one credit, and credits are refunded if a generation fails entirely.</li>
+          <li>Photo Studio uses credits. Each generation spends one credit, and credits are refunded if a generation fails entirely.</li>
           <li>AI output can be imperfect or unexpected. Review results before you rely on or publish them.</li>
           <li>Subject to these terms, you may use photos you generate for your business, including on your store and in marketing.</li>
           <li>Photos are private by default. Making a photo public is an action you take explicitly, and public photos may be seen by anyone.</li>

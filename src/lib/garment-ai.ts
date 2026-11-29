@@ -76,7 +76,7 @@ async function remoteModelName(
   }
 }
 
-async function createModel() {
+async function setupFirebase() {
   const [{ getApps, initializeApp }, { initializeAppCheck, ReCaptchaEnterpriseProvider }, ai, rc] =
     await Promise.all([
       import("firebase/app"),
@@ -99,7 +99,24 @@ async function createModel() {
     });
   }
   const cloudModel = await remoteModelName(rc, app);
-  const { Schema, InferenceMode, getAI, getGenerativeModel, GoogleAIBackend } = ai;
+  // Limited-use App Check tokens let Firebase reject replayed requests.
+  const service = ai.getAI(app, {
+    backend: new ai.GoogleAIBackend(),
+    useLimitedUseAppCheckTokens: true,
+  });
+  return { ai, service, cloudModel };
+}
+
+let firebasePromise: ReturnType<typeof setupFirebase> | undefined;
+const getFirebase = () =>
+  (firebasePromise ??= setupFirebase().catch((error) => {
+    firebasePromise = undefined;
+    throw error;
+  }));
+
+async function createListingModel() {
+  const { ai, service, cloudModel } = await getFirebase();
+  const { Schema } = ai;
   const schema = Schema.object({
     properties: {
       name: Schema.string(),
@@ -108,13 +125,8 @@ async function createModel() {
       tips: Schema.array({ items: Schema.string() }),
     },
   });
-  // Limited-use App Check tokens let Firebase reject replayed requests.
-  const service = getAI(app, {
-    backend: new GoogleAIBackend(),
-    useLimitedUseAppCheckTokens: true,
-  });
-  return getGenerativeModel(service, {
-    mode: InferenceMode.PREFER_ON_DEVICE,
+  return ai.getGenerativeModel(service, {
+    mode: ai.InferenceMode.PREFER_ON_DEVICE,
     inCloudParams: {
       model: cloudModel,
       generationConfig: { responseMimeType: "application/json", responseSchema: schema },
@@ -129,12 +141,32 @@ async function createModel() {
   });
 }
 
-let modelPromise: ReturnType<typeof createModel> | undefined;
-const getModel = () =>
-  (modelPromise ??= createModel().catch((error) => {
-    modelPromise = undefined;
-    throw error;
-  }));
+async function createCaptionModel() {
+  const { ai, service, cloudModel } = await getFirebase();
+  return ai.getGenerativeModel(service, {
+    mode: ai.InferenceMode.PREFER_ON_DEVICE,
+    inCloudParams: { model: cloudModel },
+    onDeviceParams: {
+      createOptions: {
+        expectedInputs: [{ type: "text", languages: ["en"] }],
+        expectedOutputs: [{ type: "text", languages: ["en"] }],
+      },
+    },
+  });
+}
+
+export type AiOptions = {
+  /** Gemini Nano download progress, from 0 to 1. */
+  onDownload?: (fraction: number) => void;
+};
+
+/** Starts the one-time Gemini Nano download; the cloud answers while it runs. */
+function prepareDevice(
+  model: Awaited<ReturnType<typeof createCaptionModel>>,
+  { onDownload }: AiOptions,
+) {
+  void model.initializeDeviceModel(onDownload).catch(() => {});
+}
 
 /** Shrinks the photo to a JPEG: the on-device model takes only JPEG/PNG, and cloud calls use less data. */
 async function toJpegBase64(source: Blob | string): Promise<string> {
@@ -158,10 +190,12 @@ async function toJpegBase64(source: Blob | string): Promise<string> {
 }
 
 /** Call from a click handler: Chrome only starts the model download after a user gesture. */
-export async function analyzeGarment(source: Blob | string): Promise<GarmentAnalysis> {
-  const model = await getModel();
-  // Not awaited: while Gemini Nano downloads, this request is answered in the cloud.
-  void model.initializeDeviceModel().catch(() => {});
+export async function analyzeGarment(
+  source: Blob | string,
+  options: AiOptions = {},
+): Promise<GarmentAnalysis> {
+  const model = await createListingModel();
+  prepareDevice(model, options);
   const data = await toJpegBase64(source);
   const { response } = await model.generateContent([
     GARMENT_PROMPT,
@@ -171,4 +205,32 @@ export async function analyzeGarment(source: Blob | string): Promise<GarmentAnal
     ...parseGarmentReport(response.text()),
     onDevice: response.inferenceSource === "on_device",
   };
+}
+
+export const CAPTION_PROMPT =
+  "Write one social media caption to sell this garment. At most 45 words, warm and confident, " +
+  "ending with 3 to 5 hashtags. Use only the facts given: never invent fabric, price, size, " +
+  "brand or stock. Reply with the caption only.";
+
+/** Streams a caption for a listing. Text only, so it runs well on-device. */
+export async function writeCaption(
+  listing: { name: string; description: string },
+  { onText, ...options }: AiOptions & { onText: (soFar: string) => void },
+): Promise<{ text: string; onDevice: boolean }> {
+  const model = await createCaptionModel();
+  prepareDevice(model, options);
+  const result = await model.generateContentStream(
+    `${CAPTION_PROMPT}
+
+Garment: ${listing.name}
+Details: ${listing.description}`,
+  );
+  let text = "";
+  for await (const chunk of result.stream) {
+    text += chunk.text();
+    onText(text);
+  }
+  if (!text.trim()) throw new Error("The AI didn't write a caption. Please try again.");
+  const response = await result.response;
+  return { text: text.trim(), onDevice: response.inferenceSource === "on_device" };
 }

@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
+import { sortPhotos } from "@/lib/product-photos";
+import { AiBadge } from "@/components/AiBadge";
 
 const parent = getRouteApi("/s/$slug");
 
@@ -33,10 +35,12 @@ function ProductPage() {
   const p = products.find((x) => x.id === productId);
   const cart = useCart();
   const [active, setActive] = useState(0);
-  const [size, setSize] = useState<string | null>(null);
+  // A design sold in one size only (such as "One size") needs no choice.
+  const [size, setSize] = useState<string | null>(p?.sizes.length === 1 ? p.sizes[0]! : null);
   const [qty, setQty] = useState(1);
   if (!p) throw notFound();
-  const imgs = [...p.product_images].sort((a, b) => a.position - b.position).map((i) => i.url);
+  const photos = sortPhotos(p.product_images);
+  const imgs = photos.map((i) => i.url);
 
   const add = () => {
     if (!size) { toast("Pick a size first"); return; }
@@ -47,13 +51,15 @@ function ProductPage() {
     <main className="page-enter mx-auto grid max-w-6xl gap-8 px-4 pt-6 md:grid-cols-2 md:pt-10">
       <div>
         <Link to="/s/$slug" params={{ slug: store.slug }} className="mb-4 inline-flex h-11 items-center gap-2 rounded-full pr-4 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All designs</Link>
-        <div className="overflow-hidden rounded-3xl bg-muted">
+        <div className="relative overflow-hidden rounded-3xl bg-muted">
+          {photos[active]?.is_ai && <AiBadge />}
           {imgs[active] && <img src={imgs[active]} alt={p.name} className="aspect-[4/5] w-full object-cover" />}
         </div>
         {imgs.length > 1 && (
           <div className="mt-3 flex gap-2">
             {imgs.map((u, i) => (
-              <button key={u} onClick={() => setActive(i)} aria-label={`Photo ${i + 1}`} className={`h-20 w-16 overflow-hidden rounded-xl transition ${i === active ? "ring-2 ring-ring" : "opacity-60"}`}>
+              <button key={u} onClick={() => setActive(i)} aria-label={`Photo ${i + 1}${photos[i]?.is_ai ? ", made with AI" : ""}`} className={`relative h-20 w-16 overflow-hidden rounded-xl transition ${i === active ? "ring-2 ring-ring" : "opacity-60"}`}>
+                {photos[i]?.is_ai && <AiBadge compact />}
                 <img src={u} alt="" className="h-full w-full object-cover" />
               </button>
             ))}

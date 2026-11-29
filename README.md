@@ -33,18 +33,22 @@ A platform where African fashion designers launch an online store in a few taps 
 
 ### 🛍️ For designers
 - **Store in 4 steps** 🪄: a guided onboarding wizard with a brand name, a store link (`taylo.shop/yourbrand`) with a live availability check, a logo, one of 3 layouts (Gallery, Editorial, Minimal), a first design and payout details.
-- **Dashboard** 📊: sales, orders, store visits and AI credits at a glance, plus Designs, AI Studio, Orders, Store and Settings pages. A sidebar on desktop and a bottom tab bar on mobile.
+- **Dashboard** 📊: sales, orders, store visits and AI credits at a glance, plus Designs, Photo Studio, Orders, Store and Settings pages. A collapsible sidebar with an AI photo credit bar on desktop, and a bottom tab bar on mobile.
 - **Designs** 👗: add, edit, hide or delete products, with photos, price (₦ or other currency) and sizes.
 - **Orders** 📦: see orders and move them through *new → making → shipped → delivered*. The buyer is emailed at each step.
 - **Store settings** 🏪: edit your storefront and your bank payout details.
 
 ### 📸 Listing helper (hybrid AI)
 - Add a design photo, and the app drafts the product name and description and says whether the photo is good enough for a photoshoot.
+- Writes a **social caption** from that listing, with a plain note that it can be slow depending on internet and device.
 - Runs on **Gemini Nano in Chrome** when available and falls back to **Gemini in the cloud**, both through **Firebase AI Logic**. The result shows where it ran.
-- Code: [`src/lib/garment-ai.ts`](src/lib/garment-ai.ts). Setup: [below](#-firebase-ai-logic-setup).
+- Code: [`src/lib/garment-ai.ts`](src/lib/garment-ai.ts). Details: [docs/firebase-ai-logic.md](docs/firebase-ai-logic.md). Setup: [below](#-firebase-ai-logic-setup).
 
-### 🤖 AI Studio
-- Create **AI photoshoots** of a design worn by a model, with a choice of model, age, background, pose and a custom prompt.
+### 🤖 Photo Studio
+- Create **AI photoshoots** of a design worn by a model.
+- Two views: **Simple** (three quick choices) and **Pro** (picture-based model, scene, shot and styling steps with optional extras). Details: [docs/photo-studio.md](docs/photo-studio.md).
+- A free **live preview** changes as you choose, a short guide helps first-time users, and a confirmation shows the cost before generating.
+- If generation fails or you're offline, a labelled preview is made on your device.
 - Live progress with a stop button. Results are saved automatically and kept in your history.
 - Add a generated photo to a design in one tap.
 - **Credits:** every new designer gets **10 free credits**, and each generation costs 1. A failed generation is refunded automatically.
@@ -182,7 +186,7 @@ src/
 └── styles.css           # Theme tokens and glass/blob/page-enter utilities
 drizzle/migrations/      # SQL migrations
 supabase/                # Consolidated setup SQL
-docs/                    # Referral system and Lovable migration docs
+docs/                    # Photo Studio, Firebase AI Logic, referrals, SEO and migration docs
 ```
 
 ---
@@ -217,7 +221,7 @@ The short version is below. The detailed, checkable list is in [`roadmap.md`](ro
 
 **✅ Done**
 - Landing page, auth (email and Google), 4-step onboarding, dashboard, storefront and checkout
-- AI Studio with credits, settings, saved history and a public gallery with Pro-only privacy
+- Photo Studio with Simple and Pro views, credits, saved history and a public gallery with Pro-only privacy
 - Transactional emails (designer and customer)
 - SEO and AI-search baseline, privacy and terms pages
 - Referral system, phase 1 🎁

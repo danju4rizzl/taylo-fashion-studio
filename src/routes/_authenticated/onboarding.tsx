@@ -11,6 +11,7 @@ import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
 import { DesignForm, emptyDesign, type DesignValues } from "@/components/DesignForm";
 import { slugify } from "@/lib/format";
+import { cleanAccountNumber } from "@/lib/design-form";
 import { uid, uploadImage } from "@/lib/data";
 import { notifyReferralReward, sendStoreLiveEmail, sendWelcomeEmail } from "@/lib/notifications.functions";
 import { applyStoredReferral, clearStoredReferral } from "@/lib/referral";
@@ -221,7 +222,7 @@ function Onboarding() {
                 ] as const).map(([k, l, p]) => (
                   <div key={k} className="space-y-1.5">
                     <Label htmlFor={k}>{l}</Label>
-                    <Input id={k} className="h-12 rounded-xl" inputMode={k === "account_number" ? "numeric" : undefined} value={bank[k]} onChange={(e) => setBank({ ...bank, [k]: e.target.value })} placeholder={p} />
+                    <Input id={k} className="h-12 rounded-xl" inputMode={k === "account_number" ? "numeric" : undefined} value={bank[k]} onChange={(e) => setBank({ ...bank, [k]: k === "account_number" ? cleanAccountNumber(e.target.value) : e.target.value })} placeholder={p} />
                   </div>
                 ))}
                 <p className="text-xs text-muted-foreground">Payouts arrive within 2 working days after each order is delivered.</p>

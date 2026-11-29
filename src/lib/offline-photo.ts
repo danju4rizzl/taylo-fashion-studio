@@ -12,6 +12,8 @@ const BACKDROPS: Record<string, [string, string]> = {
   "City street": ["#c9cdd2", "#7d8289"],
   Garden: ["#dce8d2", "#8fa980"],
   Beach: ["#cfe6f2", "#e3cfa5"],
+  Rooftop: ["#f3c9a0", "#8d6f6a"],
+  Runway: ["#2a2a31", "#cfccc6"],
 };
 
 /**

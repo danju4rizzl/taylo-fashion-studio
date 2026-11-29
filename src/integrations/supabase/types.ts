@@ -315,11 +315,14 @@ export type Database = {
       }
       stores: {
         Row: {
+          about: string | null
           account_name: string | null
+          announcement: string | null
           account_number: string | null
           bank_name: string | null
           created_at: string
           currency: string
+          featured_product_id: string | null
           id: string
           layout: string
           live_email_sent_at: string | null
@@ -334,11 +337,14 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          about?: string | null
           account_name?: string | null
+          announcement?: string | null
           account_number?: string | null
           bank_name?: string | null
           created_at?: string
           currency?: string
+          featured_product_id?: string | null
           id?: string
           layout?: string
           live_email_sent_at?: string | null
@@ -353,11 +359,14 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          about?: string | null
           account_name?: string | null
+          announcement?: string | null
           account_number?: string | null
           bank_name?: string | null
           created_at?: string
           currency?: string
+          featured_product_id?: string | null
           id?: string
           layout?: string
           live_email_sent_at?: string | null
@@ -371,7 +380,15 @@ export type Database = {
           visits?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "stores_featured_product_id_fkey"
+            columns: ["featured_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscriptions: {
         Row: {
@@ -415,6 +432,8 @@ export type Database = {
       refund_ai_credit: { Args: never; Returns: undefined }
       spend_ai_credit: { Args: never; Returns: number }
       store_is_published: { Args: { _store: string }; Returns: boolean }
+      storefront_layout: { Args: { _store: string }; Returns: string }
+      is_pro_layout: { Args: { _layout: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

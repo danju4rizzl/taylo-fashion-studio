@@ -5,10 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GarmentAssistant } from "@/components/GarmentAssistant";
 import { Help } from "@/components/Help";
-import { CURRENCIES } from "@/lib/format";
+import { CURRENCIES, money } from "@/lib/format";
 import { uploadImage } from "@/lib/data";
-
-export const ALL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "One size"];
+import { ALL_SIZES, cleanPrice, formatPrice, ONE_SIZE, toggleSize } from "@/lib/design-form";
 
 export type DesignValues = { name: string; price: string; currency: string; sizes: string[]; image?: string; description: string };
 
@@ -54,22 +53,32 @@ export function DesignForm({ value, onChange }: { value: DesignValues; onChange:
           <select aria-label="Currency" value={value.currency} onChange={(e) => set({ currency: e.target.value })} className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm">
             {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <Input id="price" inputMode="numeric" className="h-11 flex-1 rounded-xl" value={value.price} onChange={(e) => set({ price: e.target.value.replace(/[^0-9]/g, "") })} placeholder="45000" />
+          <Input id="price" inputMode="numeric" autoComplete="off" aria-describedby="price-preview" className="h-11 flex-1 rounded-xl tabular-nums" value={formatPrice(value.price)} onChange={(e) => set({ price: cleanPrice(e.target.value) })} placeholder="45,000" />
         </div>
+        <p id="price-preview" className="text-xs text-muted-foreground">
+          {Number(value.price) > 0 ? `Customers will see ${money(Number(value.price), value.currency)}` : "Whole amount, no decimals."}
+        </p>
       </div>
       <div className="space-y-2">
-        <div className="flex items-center gap-1"><Label>Sizes</Label><Help text="Tap the sizes you can make. Customers can only pick from these." /></div>
+        <div className="flex items-center gap-1"><Label>Sizes</Label><Help text="Tap the sizes you can make. Customers can only pick from these. Choose One size if the design fits everyone." /></div>
         <div className="flex flex-wrap gap-2">
           {ALL_SIZES.map((s) => {
             const on = value.sizes.includes(s);
             return (
-              <button key={s} type="button" aria-pressed={on} onClick={() => set({ sizes: on ? value.sizes.filter((x) => x !== s) : [...value.sizes, s] })}
+              <button key={s} type="button" aria-pressed={on} onClick={() => set({ sizes: toggleSize(value.sizes, s) })}
                 className={`h-11 min-w-11 rounded-full border px-4 text-sm transition active:scale-95 ${on ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent"}`}>
                 {s}
               </button>
             );
           })}
         </div>
+        <p role="status" className="text-xs text-muted-foreground">
+          {value.sizes.length === 0
+            ? "Pick at least one size so customers can order."
+            : value.sizes.includes(ONE_SIZE)
+              ? "One size fits all, so customers won't need to pick a size."
+              : null}
+        </p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="desc">Short description (optional)</Label>

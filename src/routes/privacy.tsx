@@ -19,14 +19,14 @@ function Privacy() {
     <LegalLayout title="Privacy Policy" intro="Taylo helps African fashion designers run online stores and create AI photoshoots. This policy explains what we collect, why, and the choices you have.">
       <section>
         <h2>1. Who we are</h2>
-        <p>Taylo ("we", "us") operates the Taylo website and apps, including designer dashboards, public storefronts and the AI Studio. For privacy questions, contact <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>.</p>
+        <p>Taylo ("we", "us") operates the Taylo website and apps, including designer dashboards, public storefronts and the Photo Studio. For privacy questions, contact <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>.</p>
       </section>
       <section>
         <h2>2. Information we collect</h2>
         <ul>
           <li><strong>Account information:</strong> your email address and authentication details when you sign up or log in.</li>
           <li><strong>Store content:</strong> store name, address-style details, products, prices, descriptions and the images you upload.</li>
-          <li><strong>AI Studio content:</strong> design images, prompts and the photos generated from them.</li>
+          <li><strong>Photo Studio content:</strong> design images, prompts and the photos generated from them.</li>
           <li><strong>Order information:</strong> when a shopper places an order on a store, we process their name, contact details, delivery details and the items ordered, on behalf of the store.</li>
           <li><strong>Usage and device data:</strong> basic technical data such as browser type and pages visited, used to keep the service secure and working.</li>
         </ul>

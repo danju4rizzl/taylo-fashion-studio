@@ -1,4 +1,4 @@
-// There is no visitor-facing theme switch. Only store owners choose a mode (Dashboard → Settings),
+// There is no visitor-facing theme switch. Only store owners choose a mode (Dashboard → Store),
 // and it applies to their storefront. Every other page uses the default (light) theme.
 
 /** Inline head script so the storefront renders in the owner's theme with no flash. */
