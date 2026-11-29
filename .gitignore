@@ -16,6 +16,11 @@ dist-ssr
 .nitro
 *.local
 
+# Real settings stay on your machine; .env.example documents them
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

@@ -3,6 +3,7 @@ import { ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GarmentAssistant } from "@/components/GarmentAssistant";
 import { Help } from "@/components/Help";
 import { CURRENCIES } from "@/lib/format";
 import { uploadImage } from "@/lib/data";
@@ -15,10 +16,12 @@ export const emptyDesign: DesignValues = { name: "", price: "", currency: "NGN",
 
 export function DesignForm({ value, onChange }: { value: DesignValues; onChange: (v: DesignValues) => void }) {
   const [uploading, setUploading] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
   const set = (p: Partial<DesignValues>) => onChange({ ...value, ...p });
 
   const pick = async (f?: File) => {
     if (!f) return;
+    setFile(f);
     setUploading(true);
     try {
       set({ image: await uploadImage(f) });
@@ -40,6 +43,7 @@ export function DesignForm({ value, onChange }: { value: DesignValues; onChange:
         )}
         <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
+      {value.image && <GarmentAssistant key={value.image} source={file ?? value.image} onApply={set} />}
       <div className="space-y-1.5">
         <Label htmlFor="dname">Design name</Label>
         <Input id="dname" className="h-11 rounded-xl" value={value.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Ọ̀ṣun Wrap Dress" />

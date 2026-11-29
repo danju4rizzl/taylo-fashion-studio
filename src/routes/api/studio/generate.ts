@@ -73,14 +73,16 @@ export const Route = createFileRoute("/api/studio/generate")({
 
         // 1) The workspace's own Google Gemini key, when configured.
         const googleKey = process.env["GOOGLE_API_KEY"] || process.env["GEMINI_API_KEY"];
+        let geminiUnavailable = false;
         if (googleKey) {
-          const b64 = await generateWithGeminiDirect(googleKey, prompt, image);
-          if (b64) {
-            return new Response(completedEventSse(b64), {
+          const result = await generateWithGeminiDirect(googleKey, prompt, image);
+          if (result.ok) {
+            return new Response(completedEventSse(result.b64), {
               status: 200,
               headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform" },
             });
           }
+          geminiUnavailable = result.unavailable;
           // Any failure falls through to the gateway.
         }
 
@@ -88,9 +90,10 @@ export const Route = createFileRoute("/api/studio/generate")({
         const lovableKey = process.env["LOVABLE_API_KEY"];
         if (!lovableKey) {
           await refund();
-          return googleKey
-            ? jsonError(502, "The photo studio couldn't create that photo. Your credit was returned — please try again.")
-            : jsonError(500, "The photo studio isn't configured yet.");
+          if (!googleKey) return jsonError(500, "The photo studio isn't configured yet.");
+          return geminiUnavailable
+            ? jsonError(503, "The photo studio is temporarily unavailable. Your credit was returned — please try again later.")
+            : jsonError(502, "The photo studio couldn't create that photo. Your credit was returned — please try again.");
         }
         let upstream: Response;
         try {

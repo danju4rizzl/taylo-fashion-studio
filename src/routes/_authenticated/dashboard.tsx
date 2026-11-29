@@ -38,7 +38,7 @@ function DashboardLayout() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-clip">
       <div className="blob animate-float -left-40 top-0 h-[36rem] w-[36rem]" />
       <div className="blob animate-float -right-40 bottom-0 h-[36rem] w-[36rem] [animation-delay:-8s]" />
 
